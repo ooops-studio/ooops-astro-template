@@ -48,8 +48,8 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1
       '@ooopsstudio/workspace-cloudflare':
-        specifier: ^0.4.1
-        version: 0.4.1
+        specifier: ^0.4.2
+        version: 0.4.2
       astro:
         specifier: ^7.2.8
         version: 7.3.2(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.3)(@types/node@22.20.1)(tsx@4.23.1)(yaml@2.9.0)
@@ -1057,8 +1057,8 @@ packages:
     resolution: {integrity: sha512-WlGjj4c7Wig3l2V4h1YdC5AyMMbiKjcZuf71rUBixatyz1iWb/sbU3G9C+N6NNFF+nR5Dz9m4BmojbTybt47RQ==}
     engines: {node: '>=22.14.0'}
 
-  '@ooopsstudio/workspace-cloudflare@0.4.1':
-    resolution: {integrity: sha512-HidyY++LhrLvP6RJsfB9x7b32YjBe6u9I6vBtWLmoVN1CGtTnakL3ixUM5LjrFPZmwLXOGyXcwAuYgnKVJC2+w==}
+  '@ooopsstudio/workspace-cloudflare@0.4.2':
+    resolution: {integrity: sha512-M2cpguSlfG2+TQIKIzszMwY+onj6k9S/2TGdgdJ5cMdEJv8Kxkx1Ud94KKlXsxOc2ZZt+18/D0axBR6peRajjw==}
     engines: {node: '>=22.14.0'}
 
   '@oslojs/encoding@1.1.0':
@@ -3645,7 +3645,7 @@ snapshots:
     dependencies:
       '@ooopsstudio/workspace-api': 0.5.0
 
-  '@ooopsstudio/workspace-cloudflare@0.4.1':
+  '@ooopsstudio/workspace-cloudflare@0.4.2':
     dependencies:
       '@ooopsstudio/workspace-api': 0.5.0
 

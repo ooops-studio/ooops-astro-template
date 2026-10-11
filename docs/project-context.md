@@ -61,3 +61,7 @@ Verified through the disposable editor fixture with the Cloudflare adapter
 enabled; the base template still leaves the visual editor module disabled.
 The client environment also prebundles `@astrojs/svelte/client.js`, preventing
 late optimization from creating duplicate Svelte runtimes during hydration.
+
+## Workers deployment compatibility — 12 October 2026
+
+The template already targets one Cloudflare Worker with static assets and Workers Builds. Updated the Workspace Cloudflare dependency floor to 0.4.2, which retains Workers hook support and adds Pages hook response compatibility for migrating client sites. No CMS credentials, client content or deployment settings are added to the template.

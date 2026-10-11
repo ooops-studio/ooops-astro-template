@@ -59,7 +59,7 @@
     "@ooopsstudio/analytics-consent-astro": "^0.3.0",
     "@ooopsstudio/workspace-api": "^0.5.0",
     "@ooopsstudio/workspace-astro": "^0.3.1",
-    "@ooopsstudio/workspace-cloudflare": "^0.4.1",
+    "@ooopsstudio/workspace-cloudflare": "^0.4.2",
     "@ooopsstudio/ui-astro": "^0.2.0",
     "@ooopsstudio/ui-primitives": "^0.2.0",
     "astro": "^7.2.8",
