@@ -65,3 +65,5 @@ late optimization from creating duplicate Svelte runtimes during hydration.
 ## Workers deployment compatibility — 12 October 2026
 
 The template already targets one Cloudflare Worker with static assets and Workers Builds. Updated the Workspace Cloudflare dependency floor to 0.4.2, which retains Workers hook support and adds Pages hook response compatibility for migrating client sites. No CMS credentials, client content or deployment settings are added to the template.
+
+Security lockfile follow-up: explicit patched-version overrides for devalue 5.9.3, sharp 0.35.5+, source-map-js 1.2.2+, http-cache-semantics 4.2.1+ and smol-toml 1.8.1+ resolve the production dependency audit failures. Full pnpm validate passed and pnpm audit --prod reports no known vulnerabilities. No audit exclusions or checks were disabled.
