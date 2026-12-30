@@ -58,3 +58,17 @@ test('collection preview keeps the selected language across the clean redirect a
 	await page.getByRole('link', {name: 'Exit preview'}).click()
 	await expect(page.locator('[data-cms-preview-content]')).toHaveCount(0)
 })
+
+test('demo preview renders the localized video or image in the article', async ({page}) => {
+	test.skip(process.env.OOOPS_CMS_CONTENT_MODEL !== 'demo', 'Demo cover model')
+	const path = '/preview/content/collections/posts/draft-post'
+	await page.route('https://media.example.test/**', route => route.fulfill({status: 204}))
+	await page.goto(`${path}?preview=${previewToken}&locale=en`)
+	const article = page.locator('[data-cms-preview-content]')
+	await expect(article.locator('video[controls]')).toHaveAttribute('src', /cover\.mp4$/)
+	await expect(article.locator('figcaption p')).toHaveText(['Video caption', 'Group caption'])
+	await page.goto(`${path}?locale=el`)
+	await expect(article.locator('video')).toHaveCount(0)
+	await expect(article.locator('img')).toHaveAttribute('alt', 'Εικόνα')
+	await expect(article.locator('figcaption')).toHaveText('Λεζάντα')
+})

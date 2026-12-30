@@ -1,4 +1,5 @@
 ---
+import CmsVideo from './CmsVideo.astro';
 import CmsImage from './CmsImage.astro';
 import CmsRichText from './CmsRichText.astro';
 import type { PreviewContent as PreviewContentModel } from '../../lib/cms-preview/content';
@@ -15,7 +16,15 @@ const { content } = Astro.props;
   <h1>{content.title}</h1>
   {content.description ? <p class="preview-content__description">{content.description}</p> : null}
   {content.cover?.url ? (
-    <CmsImage asset={content.cover.value} alt={content.cover.alt} sizes="(min-width: 800px) 760px, 100vw" priority />
+    <figure>
+      {content.cover.video
+        ? <CmsVideo asset={content.cover.value} locale={content.locale} controls />
+        : <CmsImage asset={content.cover.value} locale={content.locale} alt={content.cover.alt} sizes="(min-width: 800px) 760px, 100vw" priority />}
+      {(content.cover.caption || content.cover.groupCaption) && <figcaption>
+        {content.cover.caption && <p>{content.cover.caption}</p>}
+        {content.cover.groupCaption && <p>{content.cover.groupCaption}</p>}
+      </figcaption>}
+    </figure>
   ) : null}
   {content.body ? <CmsRichText html={content.body} locale={content.locale} mediaMap={content.mediaMap} /> : null}
   {content.fields.length ? (

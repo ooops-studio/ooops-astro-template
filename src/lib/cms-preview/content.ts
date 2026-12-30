@@ -1,4 +1,4 @@
-import { asRecord, asString, localizedField, type LocalizedValue, type PublicMediaMap } from '../cms/content-helpers';
+import { mediaMimeType, asRecord, asString, localizedField, type LocalizedValue, type PublicMediaMap } from '../cms/content-helpers';
 import { entryFields, entryMedia } from '../cms/mappers';
 import { contentModel } from '../cms/content-model';
 import { seoFromFields } from '../cms/seo';
@@ -6,7 +6,7 @@ import type { SeoPayload } from '../cms/types';
 
 export type PreviewContent = {
   locale: string;
-  cover?: ReturnType<typeof entryMedia>;
+  cover?: ReturnType<typeof entryMedia> & { video: boolean; caption: string; groupCaption: string };
   body: string;
   mediaMap: PublicMediaMap;
   description: string;
@@ -34,10 +34,18 @@ export const previewContent = (data: Record<string, unknown>, path: string, fall
   const title = asString(hero.title) || text(fields.title) || text(data.title) || text(fields.heading) || fallbackTitle;
   const description = asString(hero.description) || text(fields.description) || text(data.description) || text(fields.excerpt);
   const body = text(fields.body) || text(data.body);
+  const cover = contentModel === 'demo' && fields.cover ? entryMedia(data, 'cover.image', title, locale) : null;
+  const group = asRecord(fields.cover);
+  const localGroup = asRecord(group[locale] ?? group);
   const ignored = new Set(['input', 'fields', '_media', 'title', 'description', 'excerpt', 'body']);
   return {
     locale,
-    ...(contentModel === 'demo' && fields.cover ? { cover: entryMedia(data, 'cover.image', title, locale) } : {}),
+    ...(cover ? { cover: {
+      ...cover,
+      video: mediaMimeType(cover.value)?.startsWith('video/') ?? false,
+      caption: text(cover.value.caption),
+      groupCaption: text(localGroup.caption)
+    } } : {}),
     title,
     description,
     body,

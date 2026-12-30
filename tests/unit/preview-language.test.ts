@@ -35,3 +35,14 @@ test('Greek demo home preview projects hero content without internal fields', ()
   assert.deepEqual(result.fields, []);
   assert.deepEqual(result.seo.robots,{index:false,follow:false});
 });
+
+test('draft cover distinguishes video and image and keeps usage captions separate from group text', () => {
+  const item = { cover:{en:{image:[{assetId:'clip'}], caption:'Group'}},
+    _media:{clip:{url:'https://media.example.test/news.mp4',mimeType:'video/mp4',caption:{en:'Original'}}},
+    _mediaUsages:{'cover.image':{en:[{assetId:'clip',caption:'Local'}]}} };
+  const cover = previewContent(item,'/preview','item','en').cover;
+  assert.equal(cover?.video,true);
+  assert.equal(cover?.caption,'Local');
+  assert.equal(cover?.groupCaption,'Group');
+  assert.equal(cover?.url,'https://media.example.test/news.mp4');
+});
