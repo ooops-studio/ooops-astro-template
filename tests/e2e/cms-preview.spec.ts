@@ -45,3 +45,16 @@ test('collection preview is draft-only, private, and does not retain its token i
 	await expect(page.locator('[data-cms-preview-content]')).toContainText('Draft collection entry')
 	await expect(page.locator('body')).toContainText('Draft-only collection body.')
 })
+
+test('collection preview keeps the selected language across the clean redirect and reload', async ({page}) => {
+	const path = '/preview/content/collections/posts/draft-post'
+	await page.goto(`${path}?preview=${previewToken}&locale=el&unrelated=discard`)
+	await expect(page).toHaveURL(`http://127.0.0.1:4404${path}?locale=el`)
+	await expect(page.locator('html')).toHaveAttribute('lang', 'el')
+	await expect(page.locator('[data-cms-preview-content] h1')).toHaveText('Δοκιμή')
+	await page.reload()
+	await expect(page.locator('[data-cms-preview-content]')).toContainText('Ελληνικό κείμενο')
+	await expect(page.locator('body')).not.toContainText('internal-preview-id')
+	await page.getByRole('link', {name: 'Exit preview'}).click()
+	await expect(page.locator('[data-cms-preview-content]')).toHaveCount(0)
+})

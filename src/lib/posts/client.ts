@@ -2,7 +2,7 @@ import { entryFields, entryMedia } from '../cms/mappers';
 import { getCmsCollectionEntries, getCmsCollectionEntry } from '../cms/client';
 import { asRecord, asString, localizedField, type LocalizedValue, type PublicMediaMap } from '../cms/content-helpers';
 import { contentApiIds, contentModel, postPath, postRouteSlug, type ContentModel } from '../cms/content-model';
-import { seoFromFields } from '../cms/seo';
+import { entryRobots, seoFromFields } from '../cms/seo';
 import type { SeoPayload } from '../cms/types';
 
 export type PostSummary = {
@@ -15,6 +15,7 @@ export type PostSummary = {
   heroImageAlt: string;
   publishedAt: string | null;
   updatedAt: string | null;
+  indexable: boolean;
 };
 
 export type PostDetail = PostSummary & {
@@ -44,6 +45,7 @@ export const mapPostSummary = (entry: Record<string, unknown>, model: ContentMod
     heroImageUrl: heroImage.url,
     heroImageAlt: heroImage.alt,
     publishedAt: asDateString(entry.publishedAt) || asDateString(fields.publishedAt),
+    indexable: entryRobots(fields).index,
     updatedAt: asDateString(entry.updatedAt) || asDateString(fields.updatedAt)
   };
 };
@@ -58,6 +60,7 @@ export const mapPostDetail = (entry: Record<string, unknown>, model: ContentMode
     mediaMap: asRecord(entry._media) as PublicMediaMap,
     seo: seoFromFields({
       fields,
+      media: asRecord(entry._media),
       path: postPath(summary.slug),
       fallbackTitle: summary.title,
       fallbackDescription: summary.excerpt
@@ -84,7 +87,7 @@ export const getPost = async (slug: string): Promise<PostDetail | null> => {
 
 export const getPostSitemapPaths = async () => {
   const posts = await getPosts();
-  return posts.map((post) => ({
+  return posts.filter((post) => post.indexable).map((post) => ({
     path: postPath(post.slug),
     lastmod: post.updatedAt || post.publishedAt
   }));

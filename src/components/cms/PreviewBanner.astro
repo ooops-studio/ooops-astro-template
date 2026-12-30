@@ -34,6 +34,14 @@ const exitHref = `/preview/content/exit?redirect=${encodeURIComponent(exitPath)}
     font-size: var(--font-size-sm);
   }
 
+  .preview-banner[data-server-preview] {
+    position: sticky;
+    inset-inline: auto;
+    margin-block-start: var(--space-4);
+    max-width: calc(100% - 2 * var(--space-4));
+    flex-wrap: wrap;
+  }
+
   .preview-banner[hidden] {
     display: none;
   }

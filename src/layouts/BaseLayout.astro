@@ -55,6 +55,7 @@ const jsonLdPayloads = Array.isArray(seo.jsonLd) ? seo.jsonLd : seo.jsonLd ? [se
   </head>
   <body>
     <SkipLink href="#main-content" label="Skip to content" />
+    <PreviewBanner active={preview} exitPath={previewExitPath} />
     <Container>
       <Header />
       <main id="main-content" tabindex="-1">
@@ -63,7 +64,6 @@ const jsonLdPayloads = Array.isArray(seo.jsonLd) ? seo.jsonLd : seo.jsonLd ? [se
       <Footer />
     </Container>
     <AccessibilityMenu />
-    <PreviewBanner active={preview} exitPath={previewExitPath} />
     {!preview ? <AnalyticsConsent /> : null}
     {!preview ? <CmsAnalytics /> : null}
   </body>

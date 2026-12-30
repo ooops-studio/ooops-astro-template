@@ -42,10 +42,10 @@ if (!result.payload?.item) return new Response('Preview not found.', {
   }
 });
 
-const content = previewContent(result.payload.item, Astro.url.pathname, slug || apiId);
+const content = previewContent(result.payload.item, Astro.url.pathname, slug || apiId, Astro.url.searchParams.get('locale'));
 const exitPath = publicPreviewPath({ apiId, kind: 'collection', slug, item: result.payload.item });
 ---
 
-<BaseLayout seo={content.seo} preview={true} previewExitPath={exitPath}>
+<BaseLayout lang={content.locale} seo={content.seo} preview={true} previewExitPath={exitPath}>
   <PreviewContent content={content} />
 </BaseLayout>

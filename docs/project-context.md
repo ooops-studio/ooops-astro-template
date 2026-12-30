@@ -217,3 +217,25 @@ Verified through the disposable editor fixture with the Cloudflare adapter
 enabled; the base template still leaves the visual editor module disabled.
 The client environment also prebundles `@astrojs/svelte/client.js`, preventing
 late optimization from creating duplicate Svelte runtimes during hydration.
+
+## Local draft preview checks, 29 December 2026
+
+The preview handoff keeps the validated locale in the redirected URL. The
+private session remains scoped to the existing preview path. Demo previews use
+the selected translation for title, description, body and cover, and omit the
+internal CMS envelope. The preview banner reserves space above the header.
+
+Tested locally from 096340e with the uncommitted changes. The Astro checks,
+content-model and preview-language unit tests and Chromium preview suite used
+mock CMS data. The demo server build also rendered the Greek article at 390
+and 1280 pixels with enlarged text and reduced motion. The remote test site
+has not been updated or verified with these changes.
+
+## Demo website revision, 30 December 2026
+
+The private demo home preview prioritizes the selected hero translation over
+the entry label. Public posts read per-language SEO from the published
+snapshot, including explicit false values for robots directives and the
+canonical path. The post sitemap excludes entries that block indexing.
+The site uses the existing Cloudflare Builds installation on the dedicated
+test-site branch. Local build fixtures must never be used for deployment.

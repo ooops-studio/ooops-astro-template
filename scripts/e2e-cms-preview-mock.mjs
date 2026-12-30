@@ -37,8 +37,10 @@ createServer((request, response) => {
 				title: 'Draft collection entry',
 				slug: 'draft-post',
 				input: {
-					excerpt: 'A CMS-only draft collection entry.',
-					body: '<p>Draft-only collection body.</p>'
+					title: {en: 'Draft collection entry', el: 'Δοκιμή'},
+					_website: {id: 'internal-preview-id'},
+					excerpt: {en: 'A CMS-only draft collection entry.', el: 'Περιγραφή άρθρου.'},
+					body: {en: '<p>Draft-only collection body.</p>', el: '<p>Ελληνικό κείμενο</p>'}
 				}
 			}
 		})

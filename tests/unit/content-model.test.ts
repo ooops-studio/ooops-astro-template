@@ -45,3 +45,21 @@ test('Demo respects an explicitly hidden cover and starter post fields remain su
   assert.equal(starter.excerpt, 'Starter summary');
   assert.equal(starter.body, '<p>Starter body</p>');
 });
+
+test('published demo SEO uses the exact locale and keeps false robot choices out of sitemap inputs', () => {
+  const fields = { title: { en: 'Content title' }, slug: 'public', _website: {version: 1, seoByLocale: {
+    en: { title: 'Search title', description: 'Search description', robotsIndex: false, robotsFollow: false,
+      canonicalPathOverride: '/news/canonical', ogImageAssetId: 'image' },
+    el: {title: 'Άλλος τίτλος', robotsIndex: true}
+  }}};
+  const post = mapPostDetail({snapshot: fields, _media: {image: {url:'https://example.test/cover.png'}}},'demo');
+  assert.equal(post.title, 'Content title');
+  assert.equal(post.seo.title, 'Search title');
+  assert.equal(post.seo.description, 'Search description');
+  assert.deepEqual(post.seo.robots, {index:false,follow:false});
+  assert.equal(post.indexable, false);
+  assert.ok(post.seo.canonical.endsWith('/news/canonical'));
+  assert.equal(post.seo.ogImage, 'https://example.test/cover.png');
+  fields._website.seoByLocale.en.canonicalPathOverride = '//elsewhere.test';
+  assert.ok(mapPostDetail(fields,'demo').seo.canonical.endsWith('/posts/public'));
+});

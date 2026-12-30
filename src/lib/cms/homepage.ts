@@ -42,6 +42,7 @@ export const mapHome = (content: unknown, model: ContentModel): HomepageContent 
     seo: {
       ...seoFromFields({
         fields,
+        media: asRecord(asRecord(content)._media),
         path: '/',
         fallbackTitle: heading,
         fallbackDescription: description
