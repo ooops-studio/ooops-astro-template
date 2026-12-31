@@ -6,6 +6,6 @@
   "deps": ["@astrojs/svelte", "svelte"],
   "env": [],
   "files": [],
-  "cleanupTargets": ["src/components/islands"],
+  "cleanupTargets": [],
   "validationChecks": ["svelte-island-example"]
 }

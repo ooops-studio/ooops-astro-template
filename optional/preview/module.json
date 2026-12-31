@@ -10,7 +10,6 @@
     { "name": "OOOPS_CMS_PREVIEW_SESSION_SECRET", "required": true }
   ],
   "files": [
-    { "from": "optional/preview/src/components/cms/PreviewBanner.astro", "to": "src/components/cms/PreviewBanner.astro" },
     { "from": "optional/preview/src/components/cms/PreviewContent.astro", "to": "src/components/cms/PreviewContent.astro" },
     { "from": "optional/preview/src/lib/cms-preview/client.ts", "to": "src/lib/cms-preview/client.ts" },
     { "from": "optional/preview/src/lib/cms-preview/content.ts", "to": "src/lib/cms-preview/content.ts" },

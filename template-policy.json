@@ -48,7 +48,6 @@
   },
   "ownedImports": {
     "src/lib/cms/client.ts": ["@ooopsstudio/workspace-api", "@ooopsstudio/workspace-astro"],
-    "src/lib/cms-preview/session.ts": ["@ooopsstudio/workspace-cloudflare"],
     "src/lib/cms-rebuild/handler.ts": ["@ooopsstudio/workspace-cloudflare"],
     "src/components/cms/AnalyticsConsent.astro": ["@ooopsstudio/analytics-consent-astro/CookieBanner.astro"],
     "src/components/cms/CmsAnalytics.astro": ["@ooopsstudio/analytics-consent-astro/AnalyticsRuntime.astro"],
@@ -74,6 +73,9 @@
     "src/components/ui/Popover.astro": ["@ooopsstudio/ui-astro/Popover.astro"]
   },
   "optionalOwnedImports": {
+    "preview": {
+      "src/lib/cms-preview/session.ts": ["@ooopsstudio/workspace-cloudflare"]
+    },
     "visualEditor": {
       "src/lib/editor/registry.ts": ["@ooopsstudio/editor-contracts", "@ooopsstudio/ui-editor-manifests", "@ooopsstudio/accessibility-editor-manifests"]
     }

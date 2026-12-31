@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
@@ -110,7 +110,7 @@ const copyIfPresent = (from, to) => {
   record('copy', to, `from ${from}`);
   if (!dryRun) {
     mkdirSync(dirname(resolve(root, to)), { recursive: true });
-    copyFileSync(resolve(root, from), resolve(root, to));
+    cpSync(resolve(root, from), resolve(root, to), { recursive: true });
   }
   return true;
 };
@@ -160,23 +160,8 @@ try {
 
 const packageJson = readJson('package.json');
 packageJson.name = projectName;
-packageJson.dependencies = {
-  '@astrojs/svelte': packageJson.dependencies?.['@astrojs/svelte'] || '^9.1.2',
-  '@ooopsstudio/analytics-consent': packageJson.dependencies?.['@ooopsstudio/analytics-consent'] || '^0.3.0',
-  '@ooopsstudio/analytics-consent-astro':
-    packageJson.dependencies?.['@ooopsstudio/analytics-consent-astro'] || '^0.3.0',
-  '@ooopsstudio/accessibility': packageJson.dependencies?.['@ooopsstudio/accessibility'] || '^0.2.0',
-  '@ooopsstudio/accessibility-astro':
-    packageJson.dependencies?.['@ooopsstudio/accessibility-astro'] || '^0.2.0',
-	'@ooopsstudio/workspace-api': packageJson.dependencies?.['@ooopsstudio/workspace-api'] || '^0.6.0',
-	'@ooopsstudio/workspace-astro': packageJson.dependencies?.['@ooopsstudio/workspace-astro'] || '^0.4.0',
-	'@ooopsstudio/workspace-cloudflare': packageJson.dependencies?.['@ooopsstudio/workspace-cloudflare'] || '^0.4.3',
-  '@ooopsstudio/ui-primitives': packageJson.dependencies?.['@ooopsstudio/ui-primitives'] || '^0.2.0',
-  '@ooopsstudio/ui-astro': packageJson.dependencies?.['@ooopsstudio/ui-astro'] || '^0.2.0',
-  astro: packageJson.dependencies?.astro || '^7.4.7',
-  parse5: packageJson.dependencies?.parse5 || '8.1.1',
-  svelte: packageJson.dependencies?.svelte || '^5.56.4'
-};
+// Keep all core dependencies from the installed template. Only optional
+// modules own dependencies that may be added or removed during setup.
 syncModuleDependencies(packageJson, manifests, enabledModules);
 writeJson('package.json', packageJson);
 write(

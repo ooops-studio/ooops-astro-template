@@ -1,4 +1,6 @@
 ---
+import { templateConfig } from '../template.config';
+
 type NavItem = {
   href: string;
   label: string;
@@ -14,7 +16,7 @@ const {
   brand = 'Ooops CMS Astro Site',
   navItems = [
     { href: '/', label: 'Home' },
-    { href: '/posts', label: 'Posts' },
+    ...(templateConfig.optionalModules.posts ? [{ href: '/posts', label: 'Posts' }] : []),
     { href: 'https://ooops.work/developers/api', label: 'Docs', external: true },
     { href: 'https://github.com/ooops-studio/ooops-astro-template', label: 'Template', external: true }
   ]
