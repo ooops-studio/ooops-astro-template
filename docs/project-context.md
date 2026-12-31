@@ -357,7 +357,34 @@ confirmed exactly one received submission on the published version of
 `Demo — Test site contact`. All three stored answers matched the test inputs.
 The record remains in the Demo for verification.
 
-Authenticated preview still needs a Demo editor session. Open an existing
-draft from Workspace, verify the handoff, reload and exit, and compare the
-public page without publishing changes. See the production preview checks in
-[the CMS integration guide](cms-integration-guide.md#required-production-release-gate).
+The authenticated Workspace UI also showed the same test message as Received.
+No second submission was sent.
+
+### Authenticated preview acceptance — 31 December 2026
+
+The in-app browser opened the Home single and an unpublished News draft from
+the Demo editor. The handoff removed the temporary token from the URL. The
+English article rendered its cover. The Greek tab retained `locale=el` and
+the document language, with fallback text for untranslated fields. Preview
+responses returned `private, no-store`, `noindex, nofollow` and `no-referrer`.
+No canonical link or analytics runtime appeared in the preview.
+
+Before the fix, Astro issued a speculative request to the session-clearing
+exit endpoint as well as a client navigation. A local Chromium test reproduced
+the request before activation. Commit `7baef7c` opts out of prefetch and uses
+native navigation in both the installed banner and the optional module.
+Local validation passed, including 35 unit tests. Playwright passed nine
+preview tests, six public tests and three tests on the Demo server build.
+
+The manual release deployed Worker `9adce6f4-d07a-4454-bab6-d43c9d085872`
+at 100% with the existing bindings. The preceding version was
+`1c03e32c-428c-4997-9f04-7d22ca43d425`. Hosted CI and automatic builds did
+not run.
+
+After rollout, fresh authenticated previews survived hover and reload with
+zero exit requests. Keyboard focus also left Home active. Enter on Home
+and a click on News each issued one document GET and a 303 to the correct
+public page. The article stayed out of the five published posts. Reopening
+either clean preview URL after exit returned a private 404. No CMS content
+was edited or published. The renamed-draft redirect remains covered by the
+local fixture because the live mixed-version article was read-only.
