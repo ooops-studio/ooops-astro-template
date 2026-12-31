@@ -1,12 +1,13 @@
-import { mediaMimeType, asRecord, asString, localizedField, type LocalizedValue, type PublicMediaMap } from '../cms/content-helpers';
-import { entryFields, entryMedia } from '../cms/mappers';
-import { contentModel } from '../cms/content-model';
+import { entryFields } from '../cms/mappers';
+import { contentModel, fieldText } from '../cms/content-model';
+import { entryCover, type Cover } from '../cms/cover';
+import { asRecord, asString, type PublicMediaMap } from '../cms/content-helpers';
 import { seoFromFields } from '../cms/seo';
 import type { SeoPayload } from '../cms/types';
 
 export type PreviewContent = {
   locale: string;
-  cover?: ReturnType<typeof entryMedia> & { video: boolean; caption: string; groupCaption: string };
+  cover: Cover | null;
   body: string;
   mediaMap: PublicMediaMap;
   description: string;
@@ -15,49 +16,54 @@ export type PreviewContent = {
   title: string;
 };
 
-export const previewLocale = (locale: string | null) =>
-  locale && /^[a-zA-Z]{2,3}(?:[-_][a-zA-Z0-9]{2,8}){0,3}$/.test(locale) && locale.length <= 35 ? locale : undefined;
+// Keep a single language tag through the preview handoff, never the token or other query data.
+export const previewLocale = (locale: unknown) =>
+  typeof locale === 'string' && /^[a-z]{2,3}(?:-[a-zA-Z0-9]{2,8}){0,3}$/.test(locale) ? locale : undefined;
 
-const displayValue = (value: unknown) => {
-  if (typeof value === 'string') return value;
+// Keep the preview human-readable even when the API returns locale maps,
+// related records or media descriptors alongside the editorial fields.
+const displayValue = (value: unknown, locale: string) => {
+  if (typeof value === 'string') return value.trim();
   if (typeof value === 'number' || typeof value === 'boolean') return String(value);
-  if (value === null || value === undefined) return '';
-  return JSON.stringify(value, null, 2);
+  const translations = asRecord(value);
+  if (!Object.keys(translations).every(key => key !== 'id' && previewLocale(key))) return '';
+  return asString(translations[locale]) || asString(translations[locale.split('-')[0]])
+    || asString(translations.en) || asString(translations.el);
 };
 
-export const previewContent = (data: Record<string, unknown>, path: string, fallbackTitle: string, requestedLocale: string | null = null): PreviewContent => {
+export const previewContent = (data: Record<string, unknown>, path: string, fallbackTitle: string, requestedLocale?: string | null): PreviewContent => {
   const fields = entryFields(data);
-  const locale = previewLocale(requestedLocale) ?? 'en';
-  const text = (value: unknown) => localizedField(value as LocalizedValue, locale);
-  const heroValue = asRecord(fields.hero);
-  const hero = contentModel === 'demo' ? asRecord(heroValue[locale] || heroValue.en || heroValue) : {};
-  const title = asString(hero.title) || text(fields.title) || text(data.title) || text(fields.heading) || fallbackTitle;
-  const description = asString(hero.description) || text(fields.description) || text(data.description) || text(fields.excerpt);
-  const body = text(fields.body) || text(data.body);
-  const cover = contentModel === 'demo' && fields.cover ? entryMedia(data, 'cover.image', title, locale) : null;
-  const group = asRecord(fields.cover);
-  const localGroup = asRecord(group[locale] ?? group);
-  const ignored = new Set(['input', 'fields', '_media', 'title', 'description', 'excerpt', 'body']);
+  const locale = previewLocale(requestedLocale) ?? previewLocale(data.locale) ?? 'en';
+  const text = (value: unknown) => displayValue(value, locale);
+  const { home, posts } = contentModel;
+  const single = !path.includes('/collections/');
+  const title = fieldText(fields, single ? home.heading : posts.title, locale)
+    || text(fields.title) || text(fields.heading) || text(data.title) || fallbackTitle;
+  const description = fieldText(fields, single ? home.description : posts.excerpt, locale)
+    || text(fields.description) || text(fields.excerpt) || text(fields.summary) || text(data.description);
+  const body = fieldText(fields, posts.body, locale) || text(fields.body) || text(fields.article) || text(data.body);
+  const ignored = new Set(['input', 'fields', 'title', 'heading', 'description', 'excerpt', 'summary', 'body', 'article',
+    'slug', 'canonicalSlug', 'locale', 'status', 'createdAt', 'updatedAt', 'publishedAt', 'displayOrder', 'cover',
+    'seoTitle', 'seoDescription', 'robotsIndex', 'robotsFollow', 'googleSiteVerification', 'canonicalPathOverride',
+    'seo-title', 'seo-description', 'robots-index', 'robots-follow', 'google-site-verification', 'canonical-path-override']);
+  for (const key of [...home.heading, ...home.description, posts.title, posts.slug, posts.excerpt, posts.body, ...posts.cover, posts.caption]) {
+    ignored.add(key.split('.')[0]);
+  }
   return {
     locale,
-    ...(cover ? { cover: {
-      ...cover,
-      video: mediaMimeType(cover.value)?.startsWith('video/') ?? false,
-      caption: text(cover.value.caption),
-      groupCaption: text(localGroup.caption)
-    } } : {}),
+    cover: entryCover(data, title, locale),
     title,
     description,
     body,
     mediaMap: asRecord(data._media) as PublicMediaMap,
-    // The demo has a known presentation. Never dump its CMS envelope or metadata.
-    fields: contentModel === 'demo' ? [] : Object.entries(fields)
-      .filter(([key, value]) => !key.startsWith('_') && !ignored.has(key) && value !== undefined && value !== null)
-      .map(([key, value]) => ({ key, value: displayValue(value) })),
+    fields: !contentModel.showExtraFields ? [] : Object.entries(fields)
+      .filter(([key]) => !ignored.has(key) && !key.startsWith('_') && !/(?:^ids?$|Ids?$|IDs?$|[_-]ids?$)/.test(key))
+      .map(([key, value]) => ({ key, value: text(value) }))
+      .filter(field => field.value !== ''),
     seo: {
       ...seoFromFields({
         fields,
-        path,
+        path, locale, media: asRecord(data._media),
         fallbackTitle: `${title} · Preview`,
         fallbackDescription: description || 'Private CMS preview.'
       }),

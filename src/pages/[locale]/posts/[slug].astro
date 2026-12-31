@@ -1,0 +1,13 @@
+---
+import Article from '../../posts/[slug].astro';
+import { secondaryLocales } from '../../../lib/i18n/routing';
+import { getPosts } from '../../../lib/posts/client';
+export const getStaticPaths = async () => (await Promise.all(secondaryLocales.map(async locale =>
+  (await getPosts(locale)).map(post => ({ params: { locale, slug: post.slug }, props: { entryId: post.id } }))
+))).flat();
+// On-demand routes do not run getStaticPaths.
+if (!secondaryLocales.some(locale => locale === Astro.params.locale)) {
+  return new Response(null, { status: 404 });
+}
+---
+<Article entryId={Astro.props.entryId} />

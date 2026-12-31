@@ -73,8 +73,20 @@ const checkMediaAlt = (value, path) => {
 };
 
 for (const collection of collections) {
-  const response = await client.content.listCollectionEntries(collection).catch(() => null);
-  const items = response?.items ?? [];
+  let response;
+  try {
+    response = await client.content.listCollectionEntries(collection);
+  } catch (error) {
+    const status = Number.isInteger(error?.status) ? `HTTP ${error.status}` : 'request error';
+    issues.push(`${collection} could not be read (${status}).`);
+    if (error?.status === 401) break;
+    continue;
+  }
+  if (!Array.isArray(response?.items)) {
+    issues.push(`${collection} did not return an items array.`);
+    continue;
+  }
+  const items = response.items;
   const slugs = new Map();
 
   for (const entry of items) {

@@ -151,7 +151,7 @@ Use:
 - root directory: `/`;
 - build command: `pnpm build`;
 - deploy command: `pnpm exec wrangler deploy`;
-- Node.js: `22.14.0` or newer;
+- Node.js: `22.23.4` or newer;
 - pnpm: `11.13.1`.
 
 Configure these production build variables:

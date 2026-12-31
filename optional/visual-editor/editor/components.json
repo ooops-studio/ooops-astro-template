@@ -989,11 +989,14 @@
     {
       "id": "homepage-heading",
       "provider": "cms",
-      "mode": "read-only",
+      "mode": "draft-write",
       "resource": "single",
       "apiId": "homepage",
       "fieldPath": "heading",
-      "target": "src/pages/index.astro#hero-title"
+      "target": "src/pages/index.astro#hero-title",
+      "edit": {
+        "control": "text"
+      }
     },
     {
       "id": "homepage-description",
@@ -1007,11 +1010,32 @@
     {
       "id": "post-title",
       "provider": "cms",
-      "mode": "read-only",
+      "mode": "draft-write",
       "resource": "collection",
       "apiId": "posts",
       "fieldPath": "title",
-      "target": "src/pages/posts/[slug].astro#post-title"
+      "target": "src/pages/posts/[slug].astro#post-title",
+      "edit": {
+        "control": "text",
+        "entry": {
+          "source": "runtime"
+        }
+      }
+    },
+    {
+      "id": "post-card-title",
+      "provider": "cms",
+      "mode": "draft-write",
+      "resource": "collection",
+      "apiId": "posts",
+      "fieldPath": "title",
+      "target": "src/pages/posts/index.astro#post-card-title",
+      "edit": {
+        "control": "text",
+        "entry": {
+          "source": "runtime"
+        }
+      }
     }
   ],
   "scenes": [],

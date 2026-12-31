@@ -19,7 +19,7 @@ In the Cloudflare dashboard, create a Worker from this GitHub repository and ena
 - Deploy command: `pnpm exec wrangler deploy`
 - Root directory: repository root
 - Production branch: `main`
-- Node.js: `22.14.0` or newer
+- Node.js: `22.23.4` or newer
 - pnpm: `11.13.1`
 
 Add the build-time CMS variables needed by Astro SSG:

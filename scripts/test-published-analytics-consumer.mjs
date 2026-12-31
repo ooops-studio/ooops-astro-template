@@ -21,7 +21,7 @@ allowBuilds:
       '@ooopsstudio/analytics-consent-astro': '0.3.0',
       astro: '^7.1.0'
     },
-    devDependencies: {}
+    devDependencies: { '@astrojs/check': '^0.9.9', typescript: '^5.9.3' }
   }, null, 2),
   'src/pages/index.astro': `---
 import CookieBanner from '@ooopsstudio/analytics-consent-astro/CookieBanner.astro';

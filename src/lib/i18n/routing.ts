@@ -48,3 +48,9 @@ export const localeFromPathname = (pathname: string): TemplateLocale =>
     defaultLocale,
     locales: supportedLocales
   }) as TemplateLocale;
+
+export type RouteLocale = TemplateLocale;
+export const routeLocales: readonly TemplateLocale[] = templateConfig.i18nEnabled ? supportedLocales : [defaultLocale];
+export const secondaryLocales = routeLocales.filter(locale => locale !== defaultLocale);
+export const publicLocale = (locale: string = defaultLocale) =>
+  routeLocales.find(item => item === locale) ?? routeLocales.find(item => item === locale.split('-')[0]) ?? defaultLocale;

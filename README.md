@@ -97,7 +97,7 @@ Optional examples live in `optional/`. Copy them into `src/` only if you need th
 
 Visual-editor integration is the optional, disabled-by-default `visualEditor` module. When enabled, it installs the editor runtime plus the UI/accessibility manifest adapters and copies a schema-validated, framework-neutral registry into `editor/`. Projects that leave it disabled keep the same UI and template packages without editor runtime or metadata dependencies.
 
-With the module enabled, global visual tokens are edited in `editor/design-tokens.json`; `pnpm generate:editor` deterministically rebuilds `src/styles/tokens.css`, and `pnpm check:editor` enforces registry, token, controlled positioning and read-only CMS binding consistency. Positioning uses logical offsets and semantic z-index layers from `base` through `toast`; package-owned overlay positioning remains locked.
+With the module enabled, global visual tokens are edited in `editor/design-tokens.json`; `pnpm generate:editor` deterministically rebuilds `src/styles/tokens.css`, and `pnpm check:editor` enforces registry, token, controlled positioning and explicit CMS draft binding consistency. Positioning uses logical offsets and semantic z-index layers from `base` through `toast`; package-owned overlay positioning remains locked.
 
 ## UI Primitives
 
@@ -139,7 +139,7 @@ It also supports responsive `srcset`, eager/lazy strategy, and dev warnings for 
 
 ## Quick Start
 
-Requires Node.js `>=22.14.0` and pnpm `11.13.1` (the version pinned by `packageManager`).
+Requires Node.js `>=22.23.4` and pnpm `11.13.1` (the version pinned by `packageManager`).
 
 ```bash
 pnpm install --frozen-lockfile
@@ -189,6 +189,11 @@ pnpm setup:module -- remove newsletter
 Each optional module has an `optional/<module>/module.json` manifest describing dependencies, env vars, files, cleanup targets, and validation checks. The installer uses those manifests to generate `.env.example`, `src/template.config.ts`, and `SETUP.md`.
 
 ## Expected CMS Content
+
+Select a build-time profile with `OOOPS_CMS_CONTENT_MODEL` (default `starter`).
+Configure API IDs and field paths in [src/content-model.config.ts](src/content-model.config.ts).
+The [content model guide](docs/content-models.md) describes the included profiles and how
+to map a client schema. Enable i18n independently for translated public routes.
 
 The fastest setup path is the bootstrap script. Full guide:
 

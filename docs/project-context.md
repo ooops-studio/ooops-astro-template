@@ -239,3 +239,94 @@ snapshot, including explicit false values for robots directives and the
 canonical path. The post sitemap excludes entries that block indexing.
 The site uses the existing Cloudflare Builds installation on the dedicated
 test-site branch. Local build fixtures must never be used for deployment.
+
+## Workers deployment compatibility — 12 October 2026
+
+The template already targets one Cloudflare Worker with static assets and Workers Builds. Updated the Workspace Cloudflare dependency floor to 0.4.2, which retains Workers hook support and adds Pages hook response compatibility for migrating client sites. No CMS credentials, client content or deployment settings are added to the template.
+
+Security lockfile follow-up: explicit patched-version overrides for devalue 5.9.3, sharp 0.35.5+, source-map-js 1.2.2+, http-cache-semantics 4.2.1+ and smol-toml 1.8.1+ resolve the production dependency audit failures. Full pnpm validate passed and pnpm audit --prod reports no known vulnerabilities. No audit exclusions or checks were disabled.
+
+## Local Editor draft integration — 21 October 2026
+
+The optional visualEditor metadata now declares draft editing candidates for the
+homepage heading and collection post title. The exact provider seam is
+`src/lib/cms/editor-preview.ts`. Its committed implementation is a dependency-free
+identity function: production and ordinary development retain published values.
+Only the Editor's local SSR bridge replaces it with authenticated, field-scoped
+draft reads. CMS Save does not publish or write site source files. Structured and
+transformed fields remain locked. Local contracts/runtime dependencies must be
+used until the coordinated contracts/Editor release is published. Normal-localhost native acceptance passed 7/7 scenarios on 21 October: real login and consent, single/selected collection/locale saves, actual SSR Live/Draft rendering, conflict and logout recovery, unchanged source and published snapshots, and a real native canvas screenshot. The final app used the versioned acceptance preparation script and fresh consumer. Base-template Astro checking passed for 115 files with no diagnostics. No deployment is claimed.
+
+## Workspace search integrations — 29 October 2026 (locally verified candidate)
+
+The user selected shared Astro SDK/template support for Workspace Sitemap, robots and Search Console settings. Pure policy helpers live in workspace-astro; route/data mapping remains in this template. Added 25 SDK unit cases (35 total), full SDK validation, actual packed-artifact runtime/type checks and pack:dry passed. Full template validation passed against the packed candidate, with 116 Astro files and zero diagnostics.
+
+The Workspace acceptance fixture changes actual Settings and builds this real template against its own CMS organization. Final Chromium 390/1440 executions both passed: seven policy variants, preview protection and a deliberately refused API-failure build per viewport. Generated HTML/XML/text verifies independent sitemap groups, published/draft/noindex exclusion, custom/generated robots, Google token replacement/removal and a configured public base. The real API explicitly confirms an unpublished SEO target; published content stays in the sitemap because SEO metadata publication is independent from content publication. Source hashes and owned resource cleanup were verified. No mocked renderer is counted.
+
+The October validation used the packed candidate before workspace-astro 0.4.0 was published. Remote multi-repo CI, enabled localized routes, other browsers and customer rollout remain unverified. No commit, push, customer-site update, contrast change or deployment was performed. Evidence: Workspace `docs/testing/settings-e2e-audit-20261021/execution-astro-search-20261029.json` and its `astro-search-20261029` artifacts. The broader 387-item audit remains incomplete.
+
+## Workspace SDK registry upgrade — 31 December 2026
+
+The dependency policy and lockfile now use the published Workspace API 0.6.0, Astro 0.4.0 and Cloudflare 0.4.3 packages. Frozen installation, local validation, six CMS preview scenarios and six Chromium UI scenarios passed. The browser checks used fixtures. No customer credentials or production deployment were required.
+
+## Astro template verification — 31 December 2026
+
+The default install uses npm releases of Workspace API 0.6.0, Astro 0.4.0
+and Cloudflare 0.4.3. Node 22.23.4 and a shared Vite version resolve the
+consumer build and the Cloudflare development runner startup error.
+The six search-policy builds use a local CMS fixture, including the expected
+rejection of malformed settings. The live public OpenAPI check passed.
+No private customer CMS reads or form submissions were made.
+
+Chromium passed six site checks, seven preview checks and three analytics
+checks. Preview preserves a validated language tag through the private
+handoff, filters internal fields and displays lists and keyboard focus.
+Both the shipped and optional installer copies are covered by a parity check.
+Two additional Editor browser checks passed with local Editor adapters
+and the published Workspace packages. Registry-only Editor setup still
+requires publication of the matching adapters and editor-contracts 0.4.
+
+## Localized content and preview integration — 31 December 2026
+
+The template keeps its static output. Build-time content profiles are defined
+in `src/content-model.config.ts`. Unconfigured sites keep the starter schema
+and unprefixed default language. The Demo profile only maps API IDs and fields.
+The Demo Worker, custom domain, bindings, contact form configuration and
+deployment scripts remain on the separate test-site branch.
+
+Translated homepages, post listings and detail pages share localized route
+generation with canonical URLs and the sitemap. Public collection reads use
+stable IDs. Exit preview looks up the published route independently of draft
+renames. Preview and published articles use the same image/video component.
+The installer copies the preview tests alongside the feature and removes
+module-specific tests in projects that disable their modules.
+
+Local checks passed on Node 22.23.4 and pnpm 11.13.1 with the published
+Workspace packages. The suite covered 35 unit tests, six search build cases,
+a bilingual browser build, six site and eight private preview browser tests
+in both routing modes, three analytics cases and two Editor cases. The
+optional scene suite passed 17 cases with four Chromium-only exclusions on
+Firefox and WebKit. The minimal scaffold also passed validation. The Editor
+used local adapters. The public OpenAPI check was live. CMS data, preview
+sessions and contact reads used isolated fixtures. No production deployment
+or customer form submission was part of this verification.
+
+## Demo branch sync from main 98a40a7 — 31 December 2026
+
+The dedicated test-site branch retains its server output, Worker name, route,
+bindings, historical migration, runtime credentials and build/deploy commands.
+The test-site Astro config marks the Worker build independently of the content
+profile. A static Demo-profile build can still use the Node prerender path.
+On-demand articles resolve published slugs to stable IDs. Invalid locale routes
+and unknown posts return 404 even when Astro ignores static route enumeration.
+
+Local validation passed with Node 22.23.4 and pnpm 11.13.1. The checks included
+35 unit tests, the template and minimal client builds, the published analytics
+consumer, localized static content, search policy and the demo deploy dry run.
+Playwright passed 6 public, 8 preview, 3 Demo Worker, 3 analytics, 2 Editor and
+17 interactive scene cases. Four browser combinations are excluded by the
+Chromium-only scene tests. Editor used local adapters. The public OpenAPI check
+was live. CMS reads and private previews used local fixtures. Both dependency
+audits passed. No live form was submitted. Before a future release, confirm
+the installed Worker token permits content and SEO reads. The dry run cannot
+confirm its production scopes.

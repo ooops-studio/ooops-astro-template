@@ -1,13 +1,14 @@
 ---
 type Props = {
   text?: string;
+  analyticsEnabled?: boolean;
 };
 
-const { text = 'Powered by Ooops CMS and Astro.' } = Astro.props;
+const { analyticsEnabled = true, text = 'Powered by Ooops CMS and Astro.' } = Astro.props;
 const analyticsConfigured = Boolean(
   import.meta.env.PUBLIC_CMS_ANALYTICS_SCRIPT_URL && import.meta.env.PUBLIC_CMS_ANALYTICS_WEBSITE_ID
 );
-const showAnalyticsPreferences = analyticsConfigured;
+const showAnalyticsPreferences = analyticsEnabled && analyticsConfigured;
 ---
 
 <footer class="site-footer">

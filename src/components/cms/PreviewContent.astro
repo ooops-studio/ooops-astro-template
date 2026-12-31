@@ -1,6 +1,5 @@
 ---
-import CmsVideo from './CmsVideo.astro';
-import CmsImage from './CmsImage.astro';
+import CmsCover from './CmsCover.astro';
 import CmsRichText from './CmsRichText.astro';
 import type { PreviewContent as PreviewContentModel } from '../../lib/cms-preview/content';
 
@@ -15,24 +14,14 @@ const { content } = Astro.props;
   <p class="meta">Draft preview</p>
   <h1>{content.title}</h1>
   {content.description ? <p class="preview-content__description">{content.description}</p> : null}
-  {content.cover?.url ? (
-    <figure>
-      {content.cover.video
-        ? <CmsVideo asset={content.cover.value} locale={content.locale} controls />
-        : <CmsImage asset={content.cover.value} locale={content.locale} alt={content.cover.alt} sizes="(min-width: 800px) 760px, 100vw" priority />}
-      {(content.cover.caption || content.cover.groupCaption) && <figcaption>
-        {content.cover.caption && <p>{content.cover.caption}</p>}
-        {content.cover.groupCaption && <p>{content.cover.groupCaption}</p>}
-      </figcaption>}
-    </figure>
-  ) : null}
-  {content.body ? <CmsRichText html={content.body} locale={content.locale} mediaMap={content.mediaMap} /> : null}
+  {content.cover?.url && <CmsCover cover={content.cover} locale={content.locale} />}
+  {content.body ? <CmsRichText locale={content.locale} html={content.body} mediaMap={content.mediaMap} /> : null}
   {content.fields.length ? (
     <dl class="preview-content__fields">
       {content.fields.map((field) => (
         <div>
           <dt>{field.key}</dt>
-          <dd><pre>{field.value}</pre></dd>
+          <dd>{field.value}</dd>
         </div>
       ))}
     </dl>
@@ -40,13 +29,14 @@ const { content } = Astro.props;
 </article>
 
 <style>
-  .preview-content h1 {
-    margin-block: var(--space-3) var(--space-6);
+  .preview-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
     overflow-wrap: anywhere;
   }
 
   .preview-content__description {
-    margin-block-end: var(--space-3);
     max-width: 70ch;
     font-size: var(--font-size-lg);
   }
@@ -70,11 +60,7 @@ const { content } = Astro.props;
 
   .preview-content__fields dd {
     margin: var(--space-2) 0 0;
-  }
-
-  .preview-content__fields pre {
-    margin: 0;
-    overflow: auto;
+    overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
 </style>

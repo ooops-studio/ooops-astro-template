@@ -15,10 +15,12 @@ const exitHref = `/preview/content/exit?redirect=${encodeURIComponent(exitPath)}
 
 <style>
   .preview-banner {
-    position: fixed;
-    inset-inline: var(--space-4);
-    top: var(--space-4);
-    z-index: 80;
+    position: sticky;
+    margin-block-start: var(--space-4);
+    max-width: calc(100% - 2 * var(--space-4));
+    flex-wrap: wrap;
+    top: 0;
+    z-index: var(--z-index-sticky);
     display: flex;
     align-items: center;
     justify-content: center;

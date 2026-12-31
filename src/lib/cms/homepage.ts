@@ -1,10 +1,10 @@
 import { getCmsSingle } from './client';
-import { asRecord, asString, htmlToText, localizedField, type LocalizedValue } from './content-helpers';
-import { entryFields } from './mappers';
-import { contentApiIds, contentModel, type ContentModel } from './content-model';
-import { seoFromFields } from './seo';
+import { asRecord, asString, htmlToText } from './content-helpers';
+import { entryRobots, seoFromFields } from './seo';
 import type { HomepageContent } from './types';
-import { alternateLocales } from '../i18n/routing';
+import { entryFields } from './mappers';
+import { contentModel, fieldText } from './content-model';
+import { alternateLocales, localePath, defaultLocale, type RouteLocale } from '../i18n/routing';
 import { websiteJsonLd } from '../seo/schema';
 
 const safeCmsHref = (value: unknown, fallback: string) => {
@@ -19,39 +19,32 @@ const safeCmsHref = (value: unknown, fallback: string) => {
   }
 };
 
-export const mapHome = (content: unknown, model: ContentModel): HomepageContent => {
-  const fields = entryFields(asRecord(content));
-  const heroValue = asRecord(fields.hero);
-  const hero = asRecord(heroValue.en || heroValue);
-  const text = (value: unknown) => localizedField(value as LocalizedValue);
-  const heading = model === 'demo'
-    ? asString(hero.title) || text(fields['page-title'])
-    : asString(fields.heading) || asString(fields.title) || 'Ooops CMS Astro Site';
-  const description = model === 'demo'
-    ? htmlToText(asString(hero.description) || text(fields['organization-summary']))
-    : htmlToText(asString(fields.description)) || 'Public website powered by Ooops CMS.';
-  if (model === 'demo' && !heading) throw new Error('Demo home-page has no published hero title.');
-
+export function mapHome(content: unknown, model = contentModel, locale: RouteLocale = defaultLocale): HomepageContent {
+  const entry = asRecord(content);
+  const fields = entryFields(entry);
+  const text = (path: string | string[]) => fieldText(fields, path, locale);
+  const heading = text(model.home.heading);
+  if (!heading && model.requireHeading) throw new Error('Missing published heading for ' + model.home.apiId);
+  const title = heading || 'Ooops CMS Astro Site';
+  const description = htmlToText(text(model.home.description)) || (model.requireHeading ? '' : 'Public website powered by Ooops CMS.');
+  const seo = seoFromFields({
+    fields, locale, media: asRecord(entry._media), path: localePath('/', locale),
+    fallbackTitle: title, fallbackDescription: description
+  });
   return {
-    eyebrow: model === 'demo' ? text(fields['page-title']) : asString(fields.title) || asString(fields.eyebrow) || 'Ooops CMS + Astro',
-    heading,
+    eyebrow: text(model.home.eyebrow) || (model.requireHeading ? '' : 'Ooops CMS + Astro'),
+    heading: title,
     description,
-    proofText: asString(fields['proof-text']) || '',
-    ctaLabel: asString(fields['cta-label']) || 'Read posts',
-    ctaHref: safeCmsHref(fields['cta-url'], '/posts'),
+    proofText: text('proof-text'),
+    ctaLabel: text('cta-label') || 'Read posts',
+    ctaHref: safeCmsHref(text('cta-url'), localePath('/posts', locale)),
     seo: {
-      ...seoFromFields({
-        fields,
-        media: asRecord(asRecord(content)._media),
-        path: '/',
-        fallbackTitle: heading,
-        fallbackDescription: description
-      }),
-      alternates: alternateLocales('/'),
-      jsonLd: websiteJsonLd({ name: heading })
+      ...seo,
+      alternates: alternateLocales('/').filter(link => entryRobots(fields, link.locale).index),
+      jsonLd: websiteJsonLd({ name: title, url: seo.canonical })
     }
   };
-};
+}
 
-export const getHome = async (): Promise<HomepageContent> =>
-  mapHome(await getCmsSingle(contentApiIds(contentModel).home), contentModel);
+export const getHome = async (locale: RouteLocale = defaultLocale) =>
+  mapHome(await getCmsSingle(contentModel.home.apiId), contentModel, locale);

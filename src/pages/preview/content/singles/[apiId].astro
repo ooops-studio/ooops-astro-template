@@ -41,7 +41,7 @@ if (!result.payload?.data) return new Response('Preview not found.', {
 });
 
 const content = previewContent(result.payload.data, Astro.url.pathname, apiId, Astro.url.searchParams.get('locale'));
-const exitPath = publicPreviewPath({ apiId, kind: 'single' });
+const exitPath = await publicPreviewPath({ apiId, kind: 'single', locale: content.locale });
 ---
 
 <BaseLayout lang={content.locale} seo={content.seo} preview={true} previewExitPath={exitPath}>

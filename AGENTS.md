@@ -15,7 +15,7 @@ These instructions apply to this repository and to client sites created from it.
 - Use the canonical Ooops packages and ownership boundaries in `template-policy.json`. Prefer existing `src/components/ui` wrappers and `@ooopsstudio/ui-astro` components. Keep project composition and styling local; do not copy package-owned controllers, focus traps, validation or keyboard logic.
 - Inspect the installed package exports before assuming a component exists. If no appropriate component exists, use a small semantic local wrapper and document why. Shared package changes belong in the owning repository.
 - Select optional modules through the setup/module workflow and keep `SETUP.md` accurate. Do not enable analytics, newsletter, visual editor or other integrations merely because they are available.
-- Respect disabled visual-editor integration. When enabled, use its documented registry and token generation; CMS editor bindings remain read-only.
+- Respect disabled visual-editor integration. When enabled, use its documented registry and token generation; CMS writes require explicitly declared draft-write field bindings and authenticated user approval. Preserve read-only defaults for unsupported or transformed values; never publish through the visual editor.
 - Read `docs/ui-components.md`, `docs/svelte-islands.md` and `docs/package-extraction.md` as relevant.
 
 ## Design and accessibility

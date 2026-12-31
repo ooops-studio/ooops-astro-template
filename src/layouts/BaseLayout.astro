@@ -11,7 +11,11 @@ import Header from '../components/Header.astro';
 import AnalyticsConsent from '../components/cms/AnalyticsConsent.astro';
 import PreviewBanner from '../components/cms/PreviewBanner.astro';
 import CmsAnalytics from '../components/cms/CmsAnalytics.astro';
+import { templateConfig } from '../template.config';
 import type { SeoPayload } from '../lib/cms/types';
+import { cmsGoogleSiteVerification } from '@ooopsstudio/workspace-astro';
+import { contentModel } from '../lib/cms/content-model';
+import { cmsRouteEligibility, getCmsSearchContext, searchPreviewMode } from '../lib/cms/search-policy';
 
 type Props = {
   seo: SeoPayload;
@@ -23,7 +27,13 @@ type Props = {
 const { seo, lang = 'en', preview = false, previewExitPath = '/' } = Astro.props;
 const title = seo.title;
 const description = seo.description;
-const robots = seo.robots ? `${seo.robots.index ? 'index' : 'noindex'},${seo.robots.follow ? 'follow' : 'nofollow'}` : null;
+const searchPreview = preview || searchPreviewMode;
+const analyticsEnabled = templateConfig.optionalModules.analytics && !searchPreview;
+const searchContext = searchPreview ? null : await getCmsSearchContext();
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const eligibility = cmsRouteEligibility(searchContext, path, /^\/(?:[^/]+\/)?posts\/[^/]+$/.test(path) ? contentModel.posts.apiId : undefined);
+const robots = `${!searchPreview && eligibility.indexable && eligibility.published && seo.robots?.index !== false ? 'index' : 'noindex'},${searchPreview || seo.robots?.follow === false ? 'nofollow' : 'follow'}`;
+const googleVerification = searchPreview ? null : searchContext ? cmsGoogleSiteVerification(searchContext.policy) : seo.googleSiteVerification;
 const jsonLdPayloads = Array.isArray(seo.jsonLd) ? seo.jsonLd : seo.jsonLd ? [seo.jsonLd] : [];
 ---
 
@@ -39,7 +49,7 @@ const jsonLdPayloads = Array.isArray(seo.jsonLd) ? seo.jsonLd : seo.jsonLd ? [se
     {seo.canonical ? <link rel="canonical" href={seo.canonical} /> : null}
     {seo.alternates?.map((alternate) => <link rel="alternate" hreflang={alternate.locale} href={alternate.href} />)}
     {robots ? <meta name="robots" content={robots} /> : null}
-    {seo.googleSiteVerification ? <meta name="google-site-verification" content={seo.googleSiteVerification} /> : null}
+    {googleVerification ? <meta name="google-site-verification" content={googleVerification} /> : null}
     {seo.siteName ? <meta property="og:site_name" content={seo.siteName} /> : null}
     <meta property="og:type" content={seo.type || 'website'} />
     <meta property="og:title" content={title} />
@@ -55,16 +65,16 @@ const jsonLdPayloads = Array.isArray(seo.jsonLd) ? seo.jsonLd : seo.jsonLd ? [se
   </head>
   <body>
     <SkipLink href="#main-content" label="Skip to content" />
-    <PreviewBanner active={preview} exitPath={previewExitPath} />
+    {templateConfig.optionalModules.preview && <PreviewBanner active={preview} exitPath={previewExitPath} />}
     <Container>
       <Header />
       <main id="main-content" tabindex="-1">
         <slot />
       </main>
-      <Footer />
+      <Footer analyticsEnabled={analyticsEnabled} />
     </Container>
     <AccessibilityMenu />
-    {!preview ? <AnalyticsConsent /> : null}
-    {!preview ? <CmsAnalytics /> : null}
+    {analyticsEnabled ? <AnalyticsConsent /> : null}
+    {analyticsEnabled ? <CmsAnalytics /> : null}
   </body>
 </html>

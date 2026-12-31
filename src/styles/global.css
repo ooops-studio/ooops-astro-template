@@ -105,6 +105,32 @@
     display: grid;
     gap: var(--space-5);
     max-width: 760px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .rich-text :where(ul, ol) {
+    padding-inline-start: 2em;
+    list-style-position: outside;
+  }
+
+  .rich-text ul {
+    list-style-type: disc;
+  }
+
+  .rich-text ol {
+    list-style-type: decimal;
+  }
+
+  .rich-text a[href] {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .rich-text a[href]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: var(--space-1);
   }
 
   .site-footer {

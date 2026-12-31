@@ -1,0 +1,10 @@
+---
+import Posts from '../../posts/index.astro';
+import { secondaryLocales } from '../../../lib/i18n/routing';
+export const getStaticPaths = () => secondaryLocales.map(locale => ({ params: { locale } }));
+// On-demand routes do not run getStaticPaths.
+if (!secondaryLocales.some(locale => locale === Astro.params.locale)) {
+  return new Response(null, { status: 404 });
+}
+---
+<Posts />

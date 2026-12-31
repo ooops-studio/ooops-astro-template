@@ -303,7 +303,7 @@ for (const requiredFragment of [
   'permissions:',
   'contents: read',
   'version: 11.13.1',
-  'node-version: 22.14.0',
+  'node-version: 22.23.4',
   'pnpm install --frozen-lockfile'
 ]) {
   if (!ciWorkflow.includes(requiredFragment)) {

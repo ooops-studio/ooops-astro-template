@@ -1,4 +1,6 @@
 ---
+import CmsCover from './CmsCover.astro';
+import CmsRichText from './CmsRichText.astro';
 import type { PreviewContent as PreviewContentModel } from '../../lib/cms-preview/content';
 
 type Props = {
@@ -12,13 +14,14 @@ const { content } = Astro.props;
   <p class="meta">Draft preview</p>
   <h1>{content.title}</h1>
   {content.description ? <p class="preview-content__description">{content.description}</p> : null}
-  {content.body ? <div class="rich-text" set:html={content.body} /> : null}
+  {content.cover?.url && <CmsCover cover={content.cover} locale={content.locale} />}
+  {content.body ? <CmsRichText locale={content.locale} html={content.body} mediaMap={content.mediaMap} /> : null}
   {content.fields.length ? (
     <dl class="preview-content__fields">
       {content.fields.map((field) => (
         <div>
           <dt>{field.key}</dt>
-          <dd><pre>{field.value}</pre></dd>
+          <dd>{field.value}</dd>
         </div>
       ))}
     </dl>
@@ -26,6 +29,13 @@ const { content } = Astro.props;
 </article>
 
 <style>
+  .preview-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    overflow-wrap: anywhere;
+  }
+
   .preview-content__description {
     max-width: 70ch;
     font-size: var(--font-size-lg);
@@ -50,11 +60,7 @@ const { content } = Astro.props;
 
   .preview-content__fields dd {
     margin: var(--space-2) 0 0;
-  }
-
-  .preview-content__fields pre {
-    margin: 0;
-    overflow: auto;
+    overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
 </style>

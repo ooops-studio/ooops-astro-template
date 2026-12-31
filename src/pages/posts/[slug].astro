@@ -1,33 +1,34 @@
 ---
 import CmsRichText from '../../components/cms/CmsRichText.astro';
-import CmsImage from '../../components/cms/CmsImage.astro';
+import CmsCover from '../../components/cms/CmsCover.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPost, getPosts } from '../../lib/posts/client';
+import { localeFromPathname } from '../../lib/i18n/routing';
+import { getPost, getPostByPath, getPosts } from '../../lib/posts/client';
 
 export const getStaticPaths = async () => {
   const posts = await getPosts();
   return posts.map((post) => ({ params: { slug: post.slug }, props: { entryId: post.id } }));
 };
 
-const { slug } = Astro.params;
-const post = slug ? await getPost(Astro.props.entryId || slug) : null;
+const locale = localeFromPathname(Astro.url.pathname);
+const post = Astro.props.entryId
+  ? await getPost(Astro.props.entryId, locale)
+  : await getPostByPath(Astro.url.pathname, locale);
 const editorMode = import.meta.env.DEV && import.meta.env.OOOPS_EDITOR_MODE === '1';
 
 if (!post) {
-  return Astro.redirect('/');
+  return new Response(null, { status: 404 });
 }
 ---
 
-<BaseLayout seo={post.seo}>
+<BaseLayout lang={locale} seo={post.seo}>
   <article class="section">
     <div class="rich-text">
-      <span class="meta">{post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('en') : 'Post'}</span>
-      <h1 data-ooops-editor-id={editorMode ? 'post-title' : undefined}>{post.title}</h1>
+      <span class="meta">{post.publishedAt ? new Date(post.publishedAt).toLocaleDateString(locale) : 'Post'}</span>
+      <h1 data-ooops-editor-id={editorMode ? 'post-title' : undefined} data-ooops-cms-entry-id={editorMode ? post.id : undefined}>{post.title}</h1>
       <p>{post.excerpt}</p>
-      {post.heroImageUrl ? (
-        <CmsImage asset={post.heroImage} alt={post.heroImageAlt} sizes="(min-width: 800px) 760px, 100vw" priority />
-      ) : null}
-      <CmsRichText html={post.body} mediaMap={post.mediaMap} />
+      {post.cover?.url && <CmsCover cover={post.cover} {locale} />}
+      <CmsRichText {locale} html={post.body} mediaMap={post.mediaMap} />
     </div>
   </article>
 </BaseLayout>

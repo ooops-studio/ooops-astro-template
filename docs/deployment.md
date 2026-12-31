@@ -7,7 +7,7 @@ This template builds static files from Ooops CMS at build time.
 - Install command: `pnpm install --frozen-lockfile`
 - Build command: `pnpm build`
 - Output directory: `dist`
-- Node version: `22.14.0` or newer
+- Node version: `22.23.4` or newer
 - pnpm version: `11.13.0`
 
 Required env vars:

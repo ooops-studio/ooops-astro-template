@@ -1,94 +1,97 @@
-import { entryFields, entryMedia } from '../cms/mappers';
+import { entryFields, type CmsEntry } from '../cms/mappers';
 import { getCmsCollectionEntries, getCmsCollectionEntry } from '../cms/client';
-import { asRecord, asString, localizedField, type LocalizedValue, type PublicMediaMap } from '../cms/content-helpers';
-import { contentApiIds, contentModel, postPath, postRouteSlug, type ContentModel } from '../cms/content-model';
+import { asRecord, asString, type PublicMediaMap } from '../cms/content-helpers';
+import { contentModel, fieldText, postPath, postRouteSlug } from '../cms/content-model';
+import { entryCover } from '../cms/cover';
 import { entryRobots, seoFromFields } from '../cms/seo';
-import type { SeoPayload } from '../cms/types';
+import { siteUrl } from '../cms/env';
+import { defaultLocale, routeLocales, type RouteLocale } from '../i18n/routing';
 
-export type PostSummary = {
-  id: string;
-  title: string;
-  slug: string;
-  excerpt: string;
-  heroImage: unknown;
-  heroImageUrl: string | null;
-  heroImageAlt: string;
-  publishedAt: string | null;
-  updatedAt: string | null;
-  indexable: boolean;
-};
-
-export type PostDetail = PostSummary & {
-  body: string;
-  mediaMap: PublicMediaMap;
-  seo: SeoPayload;
-};
-
-const asDateString = (value: unknown): string | null => {
-  if (typeof value !== 'string' || !value.trim()) return null;
-  const timestamp = Date.parse(value);
+const asDateString = (value: unknown) => {
+  const timestamp = Date.parse(asString(value));
   return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null;
 };
 
-export const mapPostSummary = (entry: Record<string, unknown>, model: ContentModel = contentModel): PostSummary => {
+export function mapPostSummary(entry: CmsEntry, model = contentModel, locale: RouteLocale = defaultLocale) {
   const fields = entryFields(entry);
-  const title = localizedField(fields.title as LocalizedValue) || 'Untitled post';
-  const slug = postRouteSlug(localizedField(fields.slug as LocalizedValue) || asString(entry.slug) || asString(entry.id));
-  const heroImage = entryMedia(entry, model === 'demo' ? 'cover.image' : Object.hasOwn(fields, 'heroImage') ? 'heroImage' : 'hero-image', title);
-
+  const { posts } = model;
+  const title = fieldText(fields, posts.title, locale) || 'Untitled post';
+  const slugFor = (language: RouteLocale) => postRouteSlug(
+    fieldText(fields, posts.slug, language) || asString(entry.slug) || asString(entry.id)
+  );
+  const slug = slugFor(locale);
+  const cover = entryCover(entry, title, locale, posts);
   return {
     id: asString(entry.id) || slug,
     title,
     slug,
-    excerpt: localizedField(fields[model === 'demo' ? 'description' : 'excerpt'] as LocalizedValue),
-    heroImage: heroImage.value,
-    heroImageUrl: heroImage.url,
-    heroImageAlt: heroImage.alt,
+    path: postPath(slug, locale),
+    alternates: routeLocales.filter(language => entryRobots(fields, language).index).map(language => ({
+      locale: language, hreflang: language, href: siteUrl + postPath(slugFor(language), language)
+    })),
+    excerpt: fieldText(fields, posts.excerpt, locale),
+    cover,
+    heroImage: cover?.value,
+    heroImageUrl: cover?.url ?? null,
+    heroImageAlt: cover?.alt ?? title,
     publishedAt: asDateString(entry.publishedAt) || asDateString(fields.publishedAt),
-    indexable: entryRobots(fields).index,
-    updatedAt: asDateString(entry.updatedAt) || asDateString(fields.updatedAt)
+    updatedAt: asDateString(entry.updatedAt) || asDateString(fields.updatedAt),
+    indexable: entryRobots(fields, locale).index
   };
-};
+}
 
-export const mapPostDetail = (entry: Record<string, unknown>, model: ContentModel = contentModel): PostDetail => {
+export function mapPostDetail(entry: CmsEntry, model = contentModel, locale: RouteLocale = defaultLocale) {
   const fields = entryFields(entry);
-  const summary = mapPostSummary(entry, model);
-
+  const summary = mapPostSummary(entry, model, locale);
+  const mediaMap = asRecord(entry._media) as PublicMediaMap;
+  const seo = seoFromFields({
+    fields, locale, media: mediaMap, path: summary.path,
+    fallbackTitle: summary.title, fallbackDescription: summary.excerpt
+  });
   return {
     ...summary,
-    body: localizedField(fields.body as LocalizedValue),
-    mediaMap: asRecord(entry._media) as PublicMediaMap,
-    seo: seoFromFields({
-      fields,
-      media: asRecord(entry._media),
-      path: postPath(summary.slug),
-      fallbackTitle: summary.title,
-      fallbackDescription: summary.excerpt
-    })
+    body: fieldText(fields, model.posts.body, locale),
+    mediaMap,
+    seo: { ...seo, alternates: summary.alternates }
   };
+}
+
+export type PostSummary = ReturnType<typeof mapPostSummary>;
+export type PostDetail = ReturnType<typeof mapPostDetail>;
+
+// Older published endpoints omit status. Never generate a route for an explicit draft.
+const isPublished = (entry: CmsEntry) =>
+  (entry.status == null || entry.status === 'published') && entry.isArchived !== true;
+
+export const getPosts = async (locale: RouteLocale = defaultLocale) => {
+  const entries = await getCmsCollectionEntries(contentModel.posts.apiId, { status: 'published' });
+  return entries.filter(isPublished).map(entry => mapPostSummary(entry, contentModel, locale));
 };
 
-export const getPosts = async (): Promise<PostSummary[]> => {
-  const entries = await getCmsCollectionEntries(contentApiIds(contentModel).posts);
-  return (entries as Record<string, unknown>[] | undefined)?.map((entry) => mapPostSummary(entry)).filter((post) => post.slug) ?? [];
+export const getPost = async (idOrSlug: string, locale: RouteLocale = defaultLocale) => {
+  const entry = await getCmsCollectionEntry(contentModel.posts.apiId, idOrSlug);
+  return entry && isPublished(entry) ? mapPostDetail(entry, contentModel, locale) : null;
 };
 
-export const getPost = async (slug: string): Promise<PostDetail | null> => {
-  let lookup = slug;
-  if (contentModel === 'demo' && !/^[0-9a-f-]{36}$/i.test(slug)) {
-    const routeSlug = postRouteSlug(slug);
-    const summary = (await getPosts()).find((post) => post.slug === routeSlug);
-    if (!summary) return null;
-    lookup = summary.id;
+// SSR has no getStaticPaths props. Workspace accepts stable IDs for localized entries.
+export const getPostByPath = async (path: string, locale: RouteLocale) => {
+  let slug: string;
+  try {
+    slug = decodeURIComponent(path.replace(/\/$/, '').split('/').pop() || '');
+  } catch {
+    return null;
   }
-  const entry = await getCmsCollectionEntry(contentApiIds(contentModel).posts, lookup);
-  return entry ? mapPostDetail(entry) : null;
+  const summary = (await getPosts(locale)).find(post => post.slug === slug);
+  return summary ? getPost(summary.id, locale) : null;
 };
 
 export const getPostSitemapPaths = async () => {
-  const posts = await getPosts();
-  return posts.filter((post) => post.indexable).map((post) => ({
-    path: postPath(post.slug),
-    lastmod: post.updatedAt || post.publishedAt
+  const entries = await getCmsCollectionEntries(contentModel.posts.apiId, { status: 'published' });
+  return entries.filter(isPublished).flatMap(entry => routeLocales.map(locale => {
+    const post = mapPostSummary(entry, contentModel, locale);
+    return {
+      path: post.path, alternates: post.alternates,
+      lastmod: post.updatedAt || post.publishedAt, indexable: post.indexable
+    };
   }));
 };

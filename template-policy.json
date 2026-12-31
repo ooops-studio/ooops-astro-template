@@ -1,6 +1,6 @@
 {
   "runtime": {
-    "node": ">=22.14.0",
+    "node": ">=22.23.4",
     "packageManager": "pnpm@11.13.1"
   },
   "astro": {
@@ -15,7 +15,7 @@
     "designTokens": "editor/design-tokens.json",
     "generatedCss": "src/styles/tokens.css",
     "markerEnvironment": "OOOPS_EDITOR_MODE",
-    "cmsBindings": "read-only"
+    "cmsBindings": "draft-write-opt-in"
   },
   "locales": {
     "default": "en",
@@ -23,9 +23,9 @@
   },
   "forbiddenFeatures": ["rss"],
   "canonicalPackages": {
-    "@ooopsstudio/workspace-api": "^0.5.0",
-    "@ooopsstudio/workspace-astro": "^0.3.1",
-    "@ooopsstudio/workspace-cloudflare": "^0.4.1",
+    "@ooopsstudio/workspace-api": "^0.6.0",
+    "@ooopsstudio/workspace-astro": "^0.4.0",
+    "@ooopsstudio/workspace-cloudflare": "^0.4.3",
     "@ooopsstudio/analytics-consent": "^0.3.0",
     "@ooopsstudio/analytics-consent-astro": "^0.3.0",
     "@ooopsstudio/accessibility": "^0.2.0",
@@ -37,7 +37,7 @@
     "visualEditor": {
       "@ooopsstudio/accessibility-editor-manifests": "^0.1.0",
       "@ooopsstudio/editor-astro": "^0.1.0",
-      "@ooopsstudio/editor-contracts": "^0.3.0",
+      "@ooopsstudio/editor-contracts": "^0.4.0",
       "@ooopsstudio/ui-editor-manifests": "^0.1.0"
     },
     "interactiveScene": {
@@ -48,7 +48,6 @@
   },
   "ownedImports": {
     "src/lib/cms/client.ts": ["@ooopsstudio/workspace-api", "@ooopsstudio/workspace-astro"],
-    "src/lib/cms-preview/session.ts": ["@ooopsstudio/workspace-cloudflare"],
     "src/lib/cms-rebuild/handler.ts": ["@ooopsstudio/workspace-cloudflare"],
     "src/components/cms/AnalyticsConsent.astro": ["@ooopsstudio/analytics-consent-astro/CookieBanner.astro"],
     "src/components/cms/CmsAnalytics.astro": ["@ooopsstudio/analytics-consent-astro/AnalyticsRuntime.astro"],
@@ -74,6 +73,9 @@
     "src/components/ui/Popover.astro": ["@ooopsstudio/ui-astro/Popover.astro"]
   },
   "optionalOwnedImports": {
+    "preview": {
+      "src/lib/cms-preview/session.ts": ["@ooopsstudio/workspace-cloudflare"]
+    },
     "visualEditor": {
       "src/lib/editor/registry.ts": ["@ooopsstudio/editor-contracts", "@ooopsstudio/ui-editor-manifests", "@ooopsstudio/accessibility-editor-manifests"]
     }

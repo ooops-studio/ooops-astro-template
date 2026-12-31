@@ -38,7 +38,7 @@ export const entryMedia = (entry: CmsEntry, key: string, fallbackAlt = '', local
   return {
     value: {
       ...resolveMediaRecord(value, mediaMap),
-      ...(typeof first?.caption === 'string' ? { caption: first.caption } : {})
+      ...(first && Object.hasOwn(first, 'caption') ? { caption: first.caption } : {})
     } as Record<string, unknown>,
     url: mediaUrl(value, mediaMap),
     alt: typeof first?.alt === 'string' ? first.alt : mediaAlt(value, fallbackAlt, mediaMap, locale)
