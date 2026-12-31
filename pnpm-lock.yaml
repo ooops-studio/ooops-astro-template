@@ -45,14 +45,14 @@ importers:
         specifier: ^0.2.0
         version: 0.2.0
       '@ooopsstudio/workspace-api':
-        specifier: ^0.5.0
-        version: 0.5.0
+        specifier: ^0.6.0
+        version: 0.6.0
       '@ooopsstudio/workspace-astro':
-        specifier: ^0.3.1
-        version: 0.3.1
+        specifier: ^0.4.0
+        version: 0.4.0
       '@ooopsstudio/workspace-cloudflare':
-        specifier: ^0.4.2
-        version: 0.4.2
+        specifier: ^0.4.3
+        version: 0.4.3
       astro:
         specifier: ^7.2.8
         version: 7.3.2(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.3)(@types/node@22.20.1)(tsx@4.23.1)(yaml@2.9.0)
@@ -891,16 +891,16 @@ packages:
     resolution: {integrity: sha512-YHQ8MZ/NUdvm90Q/Q0RVMRcZEnLle1vpghSerG2nYZuhKybe24NNDtmm9oXvjYZoeyaloD7LWgua826AUclP5g==}
     engines: {node: '>=22.14.0'}
 
-  '@ooopsstudio/workspace-api@0.5.0':
-    resolution: {integrity: sha512-o9STmwv1mgN2GTXMtueIR0UCTxxnjPUF4FKm+ISY3eqRg0iauTl5HZIigcViBvnZllBD/PjvFiADxB+oibroYQ==}
+  '@ooopsstudio/workspace-api@0.6.0':
+    resolution: {integrity: sha512-0q2lxGrdQmA3n9ZO7i68Xx3T1yupckbagTnLNhgJFvThgVmHqjbwvX8W8etQodAPLSmL/f4mdXiPyUtnGMxCmw==}
     engines: {node: '>=22.14.0'}
 
-  '@ooopsstudio/workspace-astro@0.3.1':
-    resolution: {integrity: sha512-WlGjj4c7Wig3l2V4h1YdC5AyMMbiKjcZuf71rUBixatyz1iWb/sbU3G9C+N6NNFF+nR5Dz9m4BmojbTybt47RQ==}
+  '@ooopsstudio/workspace-astro@0.4.0':
+    resolution: {integrity: sha512-buJvEluAeGCo/XeGt1eJMVgRLBIHQSED1JOejBIwqg1Azoroj21jEIlr82EzfSCOSZ364MyHbzKuTRQzBvHsWw==}
     engines: {node: '>=22.14.0'}
 
-  '@ooopsstudio/workspace-cloudflare@0.4.2':
-    resolution: {integrity: sha512-M2cpguSlfG2+TQIKIzszMwY+onj6k9S/2TGdgdJ5cMdEJv8Kxkx1Ud94KKlXsxOc2ZZt+18/D0axBR6peRajjw==}
+  '@ooopsstudio/workspace-cloudflare@0.4.3':
+    resolution: {integrity: sha512-ichy9P8x9CSARw6LSXXKtGy634VrxcoEuF9yPc9Wlx8MeSayQ4C7E/VbvxkzgxlV9mZ7tbqwQxWf83K/PxeOUQ==}
     engines: {node: '>=22.14.0'}
 
   '@oslojs/encoding@1.1.0':
@@ -3369,15 +3369,15 @@ snapshots:
       '@ooopsstudio/accessibility': 0.2.0
       '@ooopsstudio/editor-contracts': 0.2.0
 
-  '@ooopsstudio/workspace-api@0.5.0': {}
+  '@ooopsstudio/workspace-api@0.6.0': {}
 
-  '@ooopsstudio/workspace-astro@0.3.1':
+  '@ooopsstudio/workspace-astro@0.4.0':
     dependencies:
-      '@ooopsstudio/workspace-api': 0.5.0
+      '@ooopsstudio/workspace-api': 0.6.0
 
-  '@ooopsstudio/workspace-cloudflare@0.4.2':
+  '@ooopsstudio/workspace-cloudflare@0.4.3':
     dependencies:
-      '@ooopsstudio/workspace-api': 0.5.0
+      '@ooopsstudio/workspace-api': 0.6.0
 
   '@oslojs/encoding@1.1.0': {}
 

@@ -9,7 +9,8 @@ Every project should keep `pnpm validate` passing.
 - `pnpm check`
 - `pnpm validate:env`
 - `pnpm check:openapi`
-- `pnpm check:content-health`
+- `pnpm test:content-health` runs offline collection response tests.
+- `pnpm check:content-health` reads the configured CMS using the environment or an optional `.env.local`. Use `pnpm check:content-health --strict` to fail on missing configuration, unreadable collections or content issues.
 - `pnpm test:modules`
 - `pnpm test:cms:integration` when `OOOPS_CMS_API_BASE_URL` and `OOOPS_CMS_API_TOKEN` are configured
 - `pnpm build`
