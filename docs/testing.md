@@ -63,3 +63,16 @@ The candidate lane requires explicit `SEO_ASTRO_TEMPLATE_ROOT` and
 `SEO_ASTRO_SDK_TARBALL` paths. The normal registry lockfile now uses the published
 `@ooopsstudio/workspace-astro@0.4.0` release.
 Remote CI and customer-site rollout must be recorded separately from local tests.
+
+## Localized content regression tests
+
+- `pnpm test:content-model` covers the default, grouped and custom field mappings,
+  slug encoding, per-language SEO and media. It also runs under `pnpm validate`.
+- `pnpm test:localized` builds an isolated copy with the Demo schema, i18n,
+  and an in-process read-only CMS fixture. Chromium follows and reloads the
+  English and Greek routes and checks the metadata. The test removes its copy
+  on exit. Run this with the starter's posts module installed.
+- `pnpm test:preview:e2e` exercises the private Worker, including a renamed draft,
+  missing publication, localized image, video playback and seek, captions,
+  explicit cover removal, large text and the banner at a mobile viewport.
+  The short silent WebM fixture is a locally generated solid color.

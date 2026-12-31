@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 import {createServer} from 'node:http'
 
 const port = Number(process.env.CMS_PREVIEW_MOCK_PORT || 4403)
@@ -12,7 +13,27 @@ const json = (response, status, payload) => {
 createServer((request, response) => {
 	const requestUrl = new URL(request.url || '/', `http://127.0.0.1:${port}`)
 	if (requestUrl.pathname === '/health') return json(response, 200, {ok: true})
+	if (requestUrl.pathname === '/cover.webm') {
+		const file = readFileSync(new URL('../tests/fixtures/cover.webm', import.meta.url))
+		const range = /^bytes=(\d+)-/.exec(request.headers.range || '')
+		const start = Number(range?.[1] || 0)
+		response.writeHead(range ? 206 : 200, {
+			'content-type': 'video/webm', 'accept-ranges': 'bytes', 'content-length': file.length - start,
+			...(range ? {'content-range': `bytes ${start}-${file.length - 1}/${file.length}`} : {})
+		})
+		return response.end(file.subarray(start))
+	}
+	if (requestUrl.pathname === '/cover.svg') {
+		response.writeHead(200, {'content-type': 'image/svg+xml'})
+		return response.end('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#b23b1f"/></svg>')
+	}
 	if (request.headers.authorization !== `Bearer ${cmsToken}`) return json(response, 401, {ok: false})
+	if (requestUrl.pathname === '/api/cms/v1/content/collections/posts/entries/published-id') {
+		if (requestUrl.searchParams.has('preview')) return json(response, 400, {ok: false})
+		return json(response, 200, {ok: true, item: {id: 'published-id', snapshot: {
+			slug: {en: 'closing%3A-news', el: 'νέα'}
+		}}})
+	}
 	if (requestUrl.searchParams.get('preview') !== previewToken) return json(response, 403, {ok: false})
 
 	if (requestUrl.pathname === '/api/cms/v1/preview/content/singles/homepage') {
@@ -51,6 +72,30 @@ createServer((request, response) => {
 					assetId: 'internal-asset',
 					relation: {title: 'Internal relation', id: '123'},
 					body: '<p>Draft-only collection body.</p>'
+				}
+			}
+		})
+	}
+
+	if (requestUrl.pathname === '/api/cms/v1/preview/content/collections/posts/cover-test') {
+		const origin = 'http://127.0.0.1:' + port
+		return json(response, 200, {
+			ok: true, preview: true, apiId: 'posts',
+			item: {
+				entryId: 'published-id',
+				_media: {
+					clip: {url: origin + '/cover.webm', mimeType: 'video/webm'},
+					picture: {url: origin + '/cover.svg', mimeType: 'image/svg+xml'}
+				},
+				_mediaUsages: {'cover.image': {
+					en: [{assetId: 'clip', caption: 'Video caption'}],
+					el: [{assetId: 'picture', alt: 'Εικόνα', caption: 'Λεζάντα'}],
+					fr: []
+				}},
+				input: {
+					slug: {en: 'changed-draft', el: 'αλλαγή'},
+					title: {en: 'Video article', el: 'Δοκιμή'},
+					cover: {en: {caption: 'Group caption'}, el: {}, fr: {image: [{assetId: 'picture'}]}}
 				}
 			}
 		})

@@ -1,3 +1,4 @@
+import {templateConfig} from '../../src/template.config'
 import {expect, test} from '@playwright/test'
 
 const previewToken = 'opaque-preview-token-that-must-not-stay-in-the-url'
@@ -44,6 +45,8 @@ test('collection preview is draft-only, private, and does not retain its token i
 	expect(page.url()).toBe('http://127.0.0.1:4404/preview/content/collections/posts/draft-post')
 	await expect(page.locator('[data-cms-preview-content]')).toContainText('Draft collection entry')
 	await expect(page.locator('body')).toContainText('Draft-only collection body.')
+	// The draft fixture has no published version.
+	await expect(page.getByRole('link', {name: 'Exit preview'})).toHaveAttribute('href', '/preview/content/exit?redirect=%2Fposts')
 })
 
 for (const width of [390, 1280]) {
@@ -97,5 +100,51 @@ test('private handoff keeps the selected language and drops unrelated query para
 	await page.goto(path + '?locale=el%26other%3Dignore&preview=' + previewToken)
 	expect(page.url()).toBe('http://127.0.0.1:4404' + path)
 	await expect(content.locator('h1')).toHaveText('Draft collection entry')
+	expect(errors).toEqual([])
+})
+
+test('localized covers play, seek, switch to an image and respect a cleared usage', async({page}, info) => {
+	const path = '/preview/content/collections/posts/cover-test'
+	const errors: string[] = []
+	page.on('pageerror', error => errors.push(error.message))
+	await page.emulateMedia({reducedMotion: 'reduce'})
+	await page.setViewportSize({width: 1280, height: 900})
+	await page.goto(path + '?preview=' + previewToken)
+	const article = page.locator('[data-cms-preview-content]')
+	const video = article.locator('video')
+	await expect(video).toHaveAttribute('controls', '')
+	await expect(article.locator('figcaption p')).toHaveText(['Video caption', 'Group caption'])
+	await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.duration)).toBeGreaterThan(1)
+	await video.evaluate(async(el: HTMLVideoElement) => {
+		el.muted = true
+		await el.play()
+	})
+	await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0)
+	await video.evaluate((el: HTMLVideoElement) => { el.pause(); el.currentTime = 1 })
+	await expect.poll(() => video.evaluate((el: HTMLVideoElement) => !el.seeking && el.currentTime)).toBe(1)
+	await page.screenshot({path: info.outputPath('cover-desktop.png')})
+	await page.setViewportSize({width: 360, height: 800})
+	await page.goto(path + '?locale=el')
+	await expect(video).toHaveCount(0)
+	const image = article.locator('figure img')
+	await expect(image).toHaveAttribute('alt', 'Εικόνα')
+	await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(320)
+	await expect(article.locator('figcaption')).toHaveText('Λεζάντα')
+	const exit = page.getByRole('link', {name: 'Exit preview'})
+	const href = await exit.getAttribute('href')
+	expect(new URL(href!, page.url()).searchParams.get('redirect')).toBe(
+		templateConfig.i18nEnabled ? '/el/posts/' + encodeURIComponent('νέα') : '/posts/closing%3A-news'
+	)
+	await page.evaluate(() => { document.documentElement.style.fontSize = '125%' })
+	const banner = page.locator('[data-cms-preview-banner]')
+	await expect(banner).toHaveCSS('position', 'sticky')
+	expect(await banner.evaluate(el => el.getBoundingClientRect().bottom))
+		.toBeLessThanOrEqual(await page.locator('header.site-header').evaluate(el => el.getBoundingClientRect().top))
+	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+	await page.screenshot({path: info.outputPath('cover-mobile.png'), fullPage: true})
+	await exit.focus()
+	await expect(exit).toBeFocused()
+	await page.goto(path + '?locale=fr')
+	await expect(article.locator('figure')).toHaveCount(0)
 	expect(errors).toEqual([])
 })

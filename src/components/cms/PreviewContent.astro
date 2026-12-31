@@ -1,4 +1,5 @@
 ---
+import CmsCover from './CmsCover.astro';
 import CmsRichText from './CmsRichText.astro';
 import type { PreviewContent as PreviewContentModel } from '../../lib/cms-preview/content';
 
@@ -13,7 +14,8 @@ const { content } = Astro.props;
   <p class="meta">Draft preview</p>
   <h1>{content.title}</h1>
   {content.description ? <p class="preview-content__description">{content.description}</p> : null}
-  {content.body ? <CmsRichText html={content.body} mediaMap={content.mediaMap} /> : null}
+  {content.cover?.url && <CmsCover cover={content.cover} locale={content.locale} />}
+  {content.body ? <CmsRichText locale={content.locale} html={content.body} mediaMap={content.mediaMap} /> : null}
   {content.fields.length ? (
     <dl class="preview-content__fields">
       {content.fields.map((field) => (
@@ -27,6 +29,13 @@ const { content } = Astro.props;
 </article>
 
 <style>
+  .preview-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    overflow-wrap: anywhere;
+  }
+
   .preview-content__description {
     max-width: 70ch;
     font-size: var(--font-size-lg);

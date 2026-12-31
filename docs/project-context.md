@@ -107,3 +107,28 @@ Both the shipped and optional installer copies are covered by a parity check.
 Two additional Editor browser checks passed with local Editor adapters
 and the published Workspace packages. Registry-only Editor setup still
 requires publication of the matching adapters and editor-contracts 0.4.
+
+## Localized content and preview integration — 31 December 2026
+
+The template keeps its static output. Build-time content profiles are defined
+in `src/content-model.config.ts`. Unconfigured sites keep the starter schema
+and unprefixed default language. The Demo profile only maps API IDs and fields.
+The Demo Worker, custom domain, bindings, contact form configuration and
+deployment scripts remain on the separate test-site branch.
+
+Translated homepages, post listings and detail pages share localized route
+generation with canonical URLs and the sitemap. Public collection reads use
+stable IDs. Exit preview looks up the published route independently of draft
+renames. Preview and published articles use the same image/video component.
+The installer copies the preview tests alongside the feature and removes
+module-specific tests in projects that disable their modules.
+
+Local checks passed on Node 22.23.4 and pnpm 11.13.1 with the published
+Workspace packages. The suite covered 35 unit tests, six search build cases,
+a bilingual browser build, six site and eight private preview browser tests
+in both routing modes, three analytics cases and two Editor cases. The
+optional scene suite passed 17 cases with four Chromium-only exclusions on
+Firefox and WebKit. The minimal scaffold also passed validation. The Editor
+used local adapters. The public OpenAPI check was live. CMS data, preview
+sessions and contact reads used isolated fixtures. No production deployment
+or customer form submission was part of this verification.

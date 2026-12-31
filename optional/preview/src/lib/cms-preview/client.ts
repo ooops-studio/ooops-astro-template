@@ -1,5 +1,10 @@
+import { contentModel, fieldText, postPath, postRouteSlug } from '../cms/content-model';
+import { asString } from '../cms/content-helpers';
+import { entryFields } from '../cms/mappers';
+import { templateConfig } from '../../template.config';
+import { localePath, publicLocale } from '../i18n/routing';
 import { env as cloudflareEnv } from 'cloudflare:workers';
-import { createCmsPreviewClient } from '@ooopsstudio/workspace-api';
+import { createCmsClient, createCmsPreviewClient, type CmsCollectionEntryResponse } from '@ooopsstudio/workspace-api';
 import { cmsPreviewPath } from '@ooopsstudio/workspace-cloudflare';
 import { previewLocale } from './content';
 import { createPreviewSession, type PreviewKind, readPreviewSession, serializePreviewSessionCookie } from './session';
@@ -97,8 +102,31 @@ export const preparePreview = async ({
   };
 };
 
-export const publicPreviewPath = ({ apiId, kind, slug }: { apiId: string; kind: PreviewKind; slug?: string }) => {
-  if (kind === 'collection' && apiId === 'posts' && slug) return `/posts/${encodeURIComponent(slug)}`;
-  if (kind === 'single' && apiId === 'homepage') return '/';
-  return '/';
+export const publicPreviewPath = async ({ apiId, kind, slug, item, locale }: {
+  apiId: string; kind: PreviewKind; slug?: string; item?: Record<string, unknown>; locale?: string;
+}) => {
+  const language = publicLocale(locale);
+  if (templateConfig.optionalModules.posts && kind === 'collection' && apiId === contentModel.posts.apiId) {
+    const id = asString(item?.entryId) || asString(item?.id);
+    // A draft can rename a post. Resolve the published revision by stable ID,
+    // without forwarding the private preview token to the public content endpoint.
+    try {
+      let published = item;
+      if (id) {
+        const client = createCmsClient({
+          ...apiConfig(cloudflareRuntimeEnv()), timeoutMs: 2000,
+          fetch: (input, init) => globalThis.fetch(input, init)
+        });
+        const response = await client.content.getCollectionEntry<CmsCollectionEntryResponse>(apiId, id);
+        published = response.item;
+      }
+      const route = fieldText(entryFields(published ?? {}), contentModel.posts.slug, language)
+        || asString(published?.slug) || (id ? '' : slug);
+      if (route) return postPath(postRouteSlug(route), language);
+    } catch {
+      // Unpublished, inaccessible or incomplete entries still need a working exit.
+    }
+    return localePath('/posts', language);
+  }
+  return localePath('/', language);
 };
