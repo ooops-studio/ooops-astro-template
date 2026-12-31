@@ -23,3 +23,5 @@ Rules:
 - The opaque CMS token is exchanged once for a 30-minute encrypted `HttpOnly`, `SameSite=Lax` cookie; the Worker redirects to a tokenless URL.
 - Preview HTML is `private, no-store`, `noindex, nofollow`, has no canonical URL, and excludes analytics/replay.
 - `/preview/content/exit` clears the preview cookie and takes the editor back to published content.
+  Keep `data-astro-prefetch="false"` and `data-astro-reload` on this link.
+  A speculative request can end the session before the editor chooses to exit.

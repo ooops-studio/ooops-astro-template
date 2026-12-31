@@ -10,7 +10,8 @@ const exitHref = `/preview/content/exit?redirect=${encodeURIComponent(exitPath)}
 
 <aside class="preview-banner" role="status" data-cms-preview-banner data-server-preview={active ? 'true' : undefined} hidden={!active}>
   <span>Preview mode</span>
-  <a href={exitHref} data-cms-preview-exit>Exit preview</a>
+  <!-- This endpoint clears the session. Only an explicit navigation may request it. -->
+  <a href={exitHref} data-cms-preview-exit data-astro-prefetch="false" data-astro-reload>Exit preview</a>
 </aside>
 
 <style>
