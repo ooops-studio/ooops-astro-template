@@ -58,11 +58,11 @@
     "@ooopsstudio/accessibility-astro": "^0.2.0",
     "@ooopsstudio/analytics-consent": "^0.3.0",
     "@ooopsstudio/analytics-consent-astro": "^0.3.0",
+    "@ooopsstudio/ui-astro": "^0.2.0",
+    "@ooopsstudio/ui-primitives": "^0.2.0",
     "@ooopsstudio/workspace-api": "^0.6.0",
     "@ooopsstudio/workspace-astro": "^0.4.0",
     "@ooopsstudio/workspace-cloudflare": "^0.4.3",
-    "@ooopsstudio/ui-astro": "^0.2.0",
-    "@ooopsstudio/ui-primitives": "^0.2.0",
     "astro": "^7.4.7",
     "hls.js": "1.6.16",
     "parse5": "8.1.1",
@@ -81,7 +81,7 @@
     "globals": "^16.4.0",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.45.0",
+    "typescript-eslint": "^8.79.0",
     "wrangler": "4.120.1"
   }
 }
