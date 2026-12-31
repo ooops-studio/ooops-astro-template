@@ -99,6 +99,26 @@ PUBLIC_SITE_URL=https://site.example
 `OOOPS_CMS_API_TOKEN` is private. Never prefix it with `PUBLIC_`, embed it in
 generated HTML, or expose it to browser JavaScript.
 
+The build token needs both `cms:content:read` and `seo:read`. The template reads
+Workspace's published SEO settings and search integration policy through the
+existing SDK client. A configured API failure fails the build; it must not
+silently restore default indexing rules.
+
+Search integration settings take effect on the next successful site rebuild:
+
+- Disabling the sitemap removes `/sitemap.xml` (404) and its generated robots directive.
+- Static routes and published collection routes can be included independently.
+- Drafts and routes marked noindex are excluded, including alternate links.
+- Generated robots uses `PUBLIC_SITE_URL`, including its base path. Custom robots
+  is emitted verbatim, so its allow/disallow rules remain the administrator's responsibility.
+- The Google verification token is emitted as a head meta tag. Clearing it removes the tag.
+- Draft/editor builds emit `noindex` and `Disallow: /`, and omit the sitemap and verification tag.
+
+Project-specific routes and collection mapping belong in the template, not in the
+shared SDK. Add localized routes before advertising their locale in configuration.
+This support requires `@ooopsstudio/workspace-astro` 0.4.0 or a compatible later version.
+The template installs this release from npm.
+
 At build time the app should:
 
 1. fetch published singles and collection entries;

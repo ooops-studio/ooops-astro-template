@@ -14,6 +14,7 @@ export type PostSummary = {
   heroImageAlt: string;
   publishedAt: string | null;
   updatedAt: string | null;
+  indexable: boolean;
 };
 
 export type PostDetail = PostSummary & {
@@ -43,7 +44,8 @@ const mapPostSummary = (entry: Record<string, unknown>): PostSummary => {
     heroImageUrl: heroImage.url,
     heroImageAlt: heroImage.alt,
     publishedAt: asDateString(entry.publishedAt) || asDateString(fields.publishedAt),
-    updatedAt: asDateString(entry.updatedAt) || asDateString(fields.updatedAt)
+    updatedAt: asDateString(entry.updatedAt) || asDateString(fields.updatedAt),
+    indexable: fields.robotsIndex !== false && fields['robots-index'] !== false
   };
 };
 
@@ -64,20 +66,25 @@ const mapPostDetail = (entry: Record<string, unknown>): PostDetail => {
   };
 };
 
+// Older published endpoints omit status. Never generate a route for an explicit draft.
+const isPublished = (entry: Record<string, unknown>) =>
+  (entry.status == null || entry.status === 'published') && entry.isArchived !== true;
+
 export const getPosts = async (): Promise<PostSummary[]> => {
-  const entries = await getCmsCollectionEntries('posts');
-  return (entries as Record<string, unknown>[] | undefined)?.map(mapPostSummary).filter((post) => post.slug) ?? [];
+  const entries = await getCmsCollectionEntries('posts', { status: 'published' });
+  return entries.filter(isPublished).map(mapPostSummary).filter((post) => post.slug);
 };
 
 export const getPost = async (slug: string): Promise<PostDetail | null> => {
   const entry = await getCmsCollectionEntry('posts', slug);
-  return entry ? mapPostDetail(entry) : null;
+  return entry && isPublished(entry) ? mapPostDetail(entry) : null;
 };
 
 export const getPostSitemapPaths = async () => {
   const posts = await getPosts();
   return posts.map((post) => ({
     path: `/posts/${post.slug}`,
-    lastmod: post.updatedAt || post.publishedAt
+    lastmod: post.updatedAt || post.publishedAt,
+    indexable: post.indexable
   }));
 };

@@ -78,3 +78,15 @@ Only the Editor's local SSR bridge replaces it with authenticated, field-scoped
 draft reads. CMS Save does not publish or write site source files. Structured and
 transformed fields remain locked. Local contracts/runtime dependencies must be
 used until the coordinated contracts/Editor release is published. Normal-localhost native acceptance passed 7/7 scenarios on 21 October: real login and consent, single/selected collection/locale saves, actual SSR Live/Draft rendering, conflict and logout recovery, unchanged source and published snapshots, and a real native canvas screenshot. The final app used the versioned acceptance preparation script and fresh consumer. Base-template Astro checking passed for 115 files with no diagnostics. No deployment is claimed.
+
+## Workspace search integrations — 29 October 2026 (locally verified candidate)
+
+The user selected shared Astro SDK/template support for Workspace Sitemap, robots and Search Console settings. Pure policy helpers live in workspace-astro; route/data mapping remains in this template. Added 25 SDK unit cases (35 total), full SDK validation, actual packed-artifact runtime/type checks and pack:dry passed. Full template validation passed against the packed candidate, with 116 Astro files and zero diagnostics.
+
+The Workspace acceptance fixture changes actual Settings and builds this real template against its own CMS organization. Final Chromium 390/1440 executions both passed: seven policy variants, preview protection and a deliberately refused API-failure build per viewport. Generated HTML/XML/text verifies independent sitemap groups, published/draft/noindex exclusion, custom/generated robots, Google token replacement/removal and a configured public base. The real API explicitly confirms an unpublished SEO target; published content stays in the sitemap because SEO metadata publication is independent from content publication. Source hashes and owned resource cleanup were verified. No mocked renderer is counted.
+
+The October validation used the packed candidate before workspace-astro 0.4.0 was published. Remote multi-repo CI, enabled localized routes, other browsers and customer rollout remain unverified. No commit, push, customer-site update, contrast change or deployment was performed. Evidence: Workspace `docs/testing/settings-e2e-audit-20261021/execution-astro-search-20261029.json` and its `astro-search-20261029` artifacts. The broader 387-item audit remains incomplete.
+
+## Workspace SDK registry upgrade — 31 December 2026
+
+The dependency policy and lockfile now use the published Workspace API 0.6.0, Astro 0.4.0 and Cloudflare 0.4.3 packages. Frozen installation, local validation, six CMS preview scenarios and six Chromium UI scenarios passed. The browser checks used fixtures. No customer credentials or production deployment were required.

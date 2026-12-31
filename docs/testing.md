@@ -38,6 +38,28 @@ The CI workflow also runs `pnpm test:e2e` in Chromium against the production bui
 
 ## Real CMS Content and Forms Integration
 
-`pnpm test:cms:integration` is an opt-in integration check for a real CMS organization. It uses the official CMS client with `OOOPS_CMS_API_BASE_URL` and `OOOPS_CMS_API_TOKEN`, verifies that the template's `homepage` single and `posts` collection can be read, and retrieves the starter `newsletter` form. It makes no writes and exits successfully as skipped when those credentials are absent, so public CI never needs a shared CMS tenant.
+`pnpm test:cms:integration` is an opt-in integration check for a real CMS organization. It uses the official CMS client with `OOOPS_CMS_API_BASE_URL` and `OOOPS_CMS_API_TOKEN`, verifies that the template's `homepage` single and `posts` collection can be read, and retrieves the starter `contact` form. It makes no writes and exits successfully as skipped when those credentials are absent, so public CI never needs a shared CMS tenant.
 
-To also prove a real public form submission, provide both `OOOPS_CMS_INTEGRATION_FORM_SHARE_TOKEN` and a disposable `OOOPS_CMS_INTEGRATION_FORM_TEST_EMAIL`. That deliberately creates one newsletter submission, so use a dedicated test form or tenant and a unique test address.
+To also prove a real public form submission, provide both `OOOPS_CMS_INTEGRATION_FORM_SHARE_TOKEN` and a disposable `OOOPS_CMS_INTEGRATION_FORM_TEST_EMAIL`. That deliberately creates one contact submission, so use a dedicated test form or tenant and a unique test address.
+
+## Search integration
+
+Run `pnpm test:search` on the starter with posts enabled. It starts a local read-only CMS
+fixture and exercises the installed Workspace SDKs. It checks the built HTML, sitemap and
+robots files for six policy configurations, including an expected failed build for
+invalid settings. It runs content health and contact reads without submitting a form.
+The fixture deletes its isolated build directories when it exits.
+
+## Cross-repository search policy acceptance
+
+The Workspace repository owns `settings-p2-astro-search.spec.ts`: it changes the
+real Settings with native browser input, creates an isolated CMS tenant and
+builds a disposable copy of this template against a packed Workspace Astro SDK.
+It reads actual generated HTML/XML/text, rather than fulfilling sitemap or robots
+requests in Playwright. Keep the SDK tarball hash and copied template source
+hashes with each result. Production publishing is not part of this check.
+
+The candidate lane requires explicit `SEO_ASTRO_TEMPLATE_ROOT` and
+`SEO_ASTRO_SDK_TARBALL` paths. The normal registry lockfile now uses the published
+`@ooopsstudio/workspace-astro@0.4.0` release.
+Remote CI and customer-site rollout must be recorded separately from local tests.
