@@ -23,7 +23,7 @@ createServer((request, response) => {
 			data: {
 				title: 'Draft homepage',
 				description: 'Content only visible in the CMS draft preview.',
-				body: '<p>Draft-only homepage body.</p>'
+				body: '<p>Draft-only homepage body.</p><ul><li>Ανακοινώσεις<ol><li><a href="/posts/">Latest posts</a></li></ol></li></ul>'
 			}
 		})
 	}
@@ -36,8 +36,20 @@ createServer((request, response) => {
 			item: {
 				title: 'Draft collection entry',
 				slug: 'draft-post',
+				id: 'internal-id',
+				entryId: 'internal-entry',
+				canonicalSlug: 'internal-slug',
 				input: {
-					excerpt: 'A CMS-only draft collection entry.',
+					title: {en: 'Draft collection entry', el: 'Δοκιμαστικό άρθρο'},
+					summary: {en: 'A CMS-only draft collection entry.', el: null},
+					'robots-index': false,
+					'cover-id': 'internal-cover',
+					ownerID: 'internal-owner',
+					venue: {en: 'Demo hall', el: 'Αίθουσα'},
+					cover: {en: null, el: null},
+					_website: {version: 1},
+					assetId: 'internal-asset',
+					relation: {title: 'Internal relation', id: '123'},
 					body: '<p>Draft-only collection body.</p>'
 				}
 			}

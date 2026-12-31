@@ -90,3 +90,20 @@ The October validation used the packed candidate before workspace-astro 0.4.0 wa
 ## Workspace SDK registry upgrade — 31 December 2026
 
 The dependency policy and lockfile now use the published Workspace API 0.6.0, Astro 0.4.0 and Cloudflare 0.4.3 packages. Frozen installation, local validation, six CMS preview scenarios and six Chromium UI scenarios passed. The browser checks used fixtures. No customer credentials or production deployment were required.
+
+## Astro template verification — 31 December 2026
+
+The default install uses npm releases of Workspace API 0.6.0, Astro 0.4.0
+and Cloudflare 0.4.3. Node 22.23.4 and a shared Vite version resolve the
+consumer build and the Cloudflare development runner startup error.
+The six search-policy builds use a local CMS fixture, including the expected
+rejection of malformed settings. The live public OpenAPI check passed.
+No private customer CMS reads or form submissions were made.
+
+Chromium passed six site checks, seven preview checks and three analytics
+checks. Preview preserves a validated language tag through the private
+handoff, filters internal fields and displays lists and keyboard focus.
+Both the shipped and optional installer copies are covered by a parity check.
+Two additional Editor browser checks passed with local Editor adapters
+and the published Workspace packages. Registry-only Editor setup still
+requires publication of the matching adapters and editor-contracts 0.4.

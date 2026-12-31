@@ -1,6 +1,7 @@
 import { env as cloudflareEnv } from 'cloudflare:workers';
 import { createCmsPreviewClient } from '@ooopsstudio/workspace-api';
 import { cmsPreviewPath } from '@ooopsstudio/workspace-cloudflare';
+import { previewLocale } from './content';
 import { createPreviewSession, type PreviewKind, readPreviewSession, serializePreviewSessionCookie } from './session';
 
 type RuntimeEnv = Record<string, string | undefined>;
@@ -76,10 +77,11 @@ export const preparePreview = async ({
   if (previewToken) {
     const payload = await fetchPreview({ apiId, env, kind, previewToken, slug });
     if (!payload) return { payload: null, redirect: null, setCookie: null };
+    const locale = previewLocale(new URL(request.url).searchParams.get('locale'));
     const session = createPreviewSession({ apiId, kind, previewToken, ...(slug ? { slug } : {}) });
     return {
       payload,
-      redirect: expectedPath,
+      redirect: locale ? expectedPath + '?locale=' + encodeURIComponent(locale) : expectedPath,
       setCookie: await serializePreviewSessionCookie(session, env, isSecureRequest(request))
     };
   }

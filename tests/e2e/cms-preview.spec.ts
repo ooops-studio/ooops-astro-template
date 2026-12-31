@@ -45,3 +45,57 @@ test('collection preview is draft-only, private, and does not retain its token i
 	await expect(page.locator('[data-cms-preview-content]')).toContainText('Draft collection entry')
 	await expect(page.locator('body')).toContainText('Draft-only collection body.')
 })
+
+for (const width of [390, 1280]) {
+	test(`preview shows localized content without serialized metadata at ${width}px`, async({page}) => {
+		await page.setViewportSize({width, height: 844})
+		await page.goto(`/preview/content/collections/posts/draft-post?preview=${previewToken}`)
+		const content = page.locator('[data-cms-preview-content]')
+		await expect(content).toContainText('A CMS-only draft collection entry.')
+		await expect(content.locator('dt')).toHaveText(['venue'])
+		await expect(content.locator('dd')).toHaveText(['Demo hall'])
+		await expect(content).not.toContainText(/internal-|_website|canonicalSlug|[{}]/)
+	})
+}
+
+test('draft rich text retains nested list markers and recognizable keyboard links', async({page}, info) => {
+	await page.emulateMedia({reducedMotion: 'reduce'})
+	await page.goto(`/preview/content/singles/homepage?preview=${previewToken}`)
+	const content = page.locator('[data-cms-preview-content] .rich-text')
+	const link = content.getByRole('link', {name: 'Latest posts'})
+	await expect(link).toHaveAttribute('href', '/posts/')
+	for (const width of [1280, 768, 360]) {
+		await page.setViewportSize({width, height: 800})
+		await expect(content.locator('ul > li')).toHaveCSS('list-style-type', 'disc')
+		await expect(content.locator('ol > li')).toHaveCSS('list-style-type', 'decimal')
+		await expect(link).toHaveCSS('text-decoration-line', 'underline')
+		await expect(link).toBeInViewport()
+		expect(await content.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+		await content.screenshot({path: info.outputPath('rich-text-' + width + '.png')})
+	}
+	await link.focus()
+	await page.keyboard.press('Shift+Tab')
+	await page.keyboard.press('Tab')
+	await expect(link).toBeFocused()
+	await expect(link).toHaveCSS('outline-style', 'solid')
+})
+
+test('private handoff keeps the selected language and drops unrelated query parameters', async({page}) => {
+	const path = '/preview/content/collections/posts/draft-post'
+	const errors: string[] = []
+	page.on('pageerror', error => errors.push(error.message))
+	await page.goto(path + '?locale=el-GR&other=ignore&preview=' + previewToken)
+	expect(page.url()).toBe('http://127.0.0.1:4404' + path + '?locale=el-GR')
+	await expect(page.locator('html')).toHaveAttribute('lang', 'el-GR')
+	const content = page.locator('[data-cms-preview-content]')
+	await expect(content.locator('h1')).toHaveText('Δοκιμαστικό άρθρο')
+	await expect(content.locator('dd')).toHaveText('Αίθουσα')
+	await expect(content).toContainText('A CMS-only draft collection entry.')
+	await expect(page.locator('meta[name="google-site-verification"]')).toHaveCount(0)
+	await page.reload()
+	await expect(content.locator('h1')).toHaveText('Δοκιμαστικό άρθρο')
+	await page.goto(path + '?locale=el%26other%3Dignore&preview=' + previewToken)
+	expect(page.url()).toBe('http://127.0.0.1:4404' + path)
+	await expect(content.locator('h1')).toHaveText('Draft collection entry')
+	expect(errors).toEqual([])
+})

@@ -19,6 +19,18 @@ if (errors.length) {
   throw new Error(errors.join('\n'));
 }
 
+// setup:client copies the optional sources over the installed preview. A stale
+// installer must not undo the tested template when a new site is generated.
+// Derived sites can customize their installed components independently.
+if (JSON.parse(readFileSync('package.json', 'utf8')).name === 'ooops-astro-template') {
+  const preview = manifests.find(manifest => manifest.id === 'preview');
+  for (const { from, to } of preview.files) {
+    if (!readFileSync(from).equals(readFileSync(to))) {
+      throw new Error(`The preview installer source ${from} differs from ${to}.`);
+    }
+  }
+}
+
 const enabledModules = Object.fromEntries(manifests.map((manifest) => [manifest.id, false]));
 const editorPackageNames = [
   '@ooopsstudio/accessibility-editor-manifests',

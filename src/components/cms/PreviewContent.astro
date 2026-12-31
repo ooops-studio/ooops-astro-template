@@ -19,7 +19,7 @@ const { content } = Astro.props;
       {content.fields.map((field) => (
         <div>
           <dt>{field.key}</dt>
-          <dd><pre>{field.value}</pre></dd>
+          <dd>{field.value}</dd>
         </div>
       ))}
     </dl>
@@ -51,11 +51,7 @@ const { content } = Astro.props;
 
   .preview-content__fields dd {
     margin: var(--space-2) 0 0;
-  }
-
-  .preview-content__fields pre {
-    margin: 0;
-    overflow: auto;
+    overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
 </style>
