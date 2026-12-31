@@ -14,6 +14,7 @@ import CmsAnalytics from '../components/cms/CmsAnalytics.astro';
 import { templateConfig } from '../template.config';
 import type { SeoPayload } from '../lib/cms/types';
 import { cmsGoogleSiteVerification } from '@ooopsstudio/workspace-astro';
+import { contentModel } from '../lib/cms/content-model';
 import { cmsRouteEligibility, getCmsSearchContext, searchPreviewMode } from '../lib/cms/search-policy';
 
 type Props = {
@@ -30,7 +31,7 @@ const searchPreview = preview || searchPreviewMode;
 const analyticsEnabled = templateConfig.optionalModules.analytics && !searchPreview;
 const searchContext = searchPreview ? null : await getCmsSearchContext();
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const eligibility = cmsRouteEligibility(searchContext, path, path.startsWith('/posts/') ? 'posts' : undefined);
+const eligibility = cmsRouteEligibility(searchContext, path, /^\/(?:[^/]+\/)?posts\/[^/]+$/.test(path) ? contentModel.posts.apiId : undefined);
 const robots = `${!searchPreview && eligibility.indexable && eligibility.published && seo.robots?.index !== false ? 'index' : 'noindex'},${searchPreview || seo.robots?.follow === false ? 'nofollow' : 'follow'}`;
 const googleVerification = searchPreview ? null : searchContext ? cmsGoogleSiteVerification(searchContext.policy) : seo.googleSiteVerification;
 const jsonLdPayloads = Array.isArray(seo.jsonLd) ? seo.jsonLd : seo.jsonLd ? [seo.jsonLd] : [];
@@ -64,6 +65,7 @@ const jsonLdPayloads = Array.isArray(seo.jsonLd) ? seo.jsonLd : seo.jsonLd ? [se
   </head>
   <body>
     <SkipLink href="#main-content" label="Skip to content" />
+    {templateConfig.optionalModules.preview && <PreviewBanner active={preview} exitPath={previewExitPath} />}
     <Container>
       <Header />
       <main id="main-content" tabindex="-1">
@@ -72,7 +74,6 @@ const jsonLdPayloads = Array.isArray(seo.jsonLd) ? seo.jsonLd : seo.jsonLd ? [se
       <Footer analyticsEnabled={analyticsEnabled} />
     </Container>
     <AccessibilityMenu />
-    {templateConfig.optionalModules.preview && <PreviewBanner active={preview} exitPath={previewExitPath} />}
     {analyticsEnabled ? <AnalyticsConsent /> : null}
     {analyticsEnabled ? <CmsAnalytics /> : null}
   </body>

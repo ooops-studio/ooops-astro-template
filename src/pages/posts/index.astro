@@ -3,40 +3,43 @@ import CmsImage from "../../components/cms/CmsImage.astro";
 import Section from "../../components/ui/Section.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getPosts } from "../../lib/posts/client";
-import { siteUrl } from "../../lib/cms/env";
+import { publicLocale, alternateLocales, canonicalForLocale } from "../../lib/i18n/routing";
 
-const posts = await getPosts();
+const locale = publicLocale(Astro.params.locale);
+const posts = await getPosts(locale);
 const editorMode = import.meta.env.DEV && import.meta.env.OOOPS_EDITOR_MODE === '1';
 const seo = {
   title: "Posts",
   description: "Latest posts from this Ooops CMS-powered site.",
-  canonical: `${siteUrl}/posts`,
+  canonical: canonicalForLocale('/posts', locale),
+  alternates: alternateLocales('/posts'),
   type: "website",
 };
 ---
 
-<BaseLayout {seo}>
+<BaseLayout {seo} lang={locale}>
   <Section spacing="sm">
     <div class="grid">
       {
         posts.map((post) => (
           <article class="card">
-            {post.heroImageUrl ? (
-              <a href={`/posts/${post.slug}`} aria-label={`Read ${post.title}`}>
+            {post.cover?.url && !post.cover.video ? (
+              <a href={post.path} aria-label={`Read ${post.title}`}>
                 <CmsImage
-                  asset={post.heroImage}
-                  alt={post.heroImageAlt}
+                  asset={post.cover.value}
+                  {locale}
+                  alt={post.cover.alt}
                 />
               </a>
             ) : null}
             <div>
               <span class="meta">
                 {post.publishedAt
-                  ? new Date(post.publishedAt).toLocaleDateString("en")
+                  ? new Date(post.publishedAt).toLocaleDateString(locale)
                   : "Post"}
               </span>
               <h2>
-                <a href={`/posts/${post.slug}`} data-ooops-editor-id={editorMode ? `post-card-${post.id}` : undefined} data-ooops-cms-binding={editorMode ? 'post-card-title' : undefined} data-ooops-cms-entry-id={editorMode ? post.id : undefined}>{post.title}</a>
+                <a href={post.path} data-ooops-editor-id={editorMode ? `post-card-${post.id}` : undefined} data-ooops-cms-binding={editorMode ? 'post-card-title' : undefined} data-ooops-cms-entry-id={editorMode ? post.id : undefined}>{post.title}</a>
               </h2>
               <p>{post.excerpt}</p>
             </div>

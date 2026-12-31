@@ -233,6 +233,7 @@ ${enabled.length ? enabled.map((item) => `- ${item.label}: ${item.readme}`).join
 
 export function renderEnvExample({ manifests, enabledModules }) {
   const coreLines = [
+    'OOOPS_CMS_CONTENT_MODEL=starter',
     'OOOPS_CMS_API_BASE_URL=http://cms.localhost:4175/api/cms/v1',
     'OOOPS_CMS_API_TOKEN=',
     'OOOPS_CMS_REBUILD_SECRET=',

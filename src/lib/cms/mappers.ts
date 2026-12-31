@@ -36,7 +36,10 @@ export const entryMedia = (entry: CmsEntry, key: string, fallbackAlt = '', local
   const value = localized === undefined ? fields[key] : localized;
   const first = Array.isArray(localized) ? localized[0] : localized;
   return {
-    value: resolveMediaRecord(value, mediaMap),
+    value: {
+      ...resolveMediaRecord(value, mediaMap),
+      ...(first && Object.hasOwn(first, 'caption') ? { caption: first.caption } : {})
+    } as Record<string, unknown>,
     url: mediaUrl(value, mediaMap),
     alt: typeof first?.alt === 'string' ? first.alt : mediaAlt(value, fallbackAlt, mediaMap, locale)
   };

@@ -27,7 +27,7 @@ const routes = new Map([
 ]);
 const settings = {
   site: { defaultRobotsIndex: true },
-  targets: [{ config: { pathByLocale: { en: '/posts/' } }, values: { robotsIndex: false } }]
+  targets: [{ config: { pathByLocale: { en: '/posts/', el: '/el/posts/' } }, values: { robotsIndex: false } }]
 };
 let policy = { sitemapEnabled: true, googleSearchConsoleVerification: 'fixture-token' };
 let reads = 0;
@@ -46,7 +46,7 @@ try {
   const env = {
     ...process.env, PUBLIC_SITE_URL: 'https://template.example.test',
     OOOPS_CMS_API_BASE_URL: 'http://127.0.0.1:' + server.address().port + '/api/cms/v1',
-    OOOPS_CMS_API_TOKEN: 'test-build-only', OOOPS_CMS_CONTENT_MODE: 'published', OOOPS_EDITOR_MODE: '0',
+    OOOPS_CMS_API_TOKEN: 'test-build-only', OOOPS_CMS_CONTENT_MODEL: 'starter', OOOPS_CMS_CONTENT_MODE: 'published', OOOPS_EDITOR_MODE: '0',
     OOOPS_CMS_INTEGRATION_FORM_SHARE_TOKEN: '', OOOPS_CMS_INTEGRATION_FORM_TEST_EMAIL: ''
   };
   for (const script of ['test-cms-content-forms-integration', 'check-content-health']) {
@@ -83,7 +83,8 @@ try {
   assert.equal(await collections.read('robots.txt'), robots);
   const collectionXml = await collections.read('sitemap.xml');
   assert.deepEqual([...collectionXml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]),
-    ['https://template.example.test/posts/public']);
+    ['https://template.example.test/posts/public',
+      ...(site.exists('el/index.html') ? ['https://template.example.test/el/posts/public'] : [])]);
   routes.get('/content/singles/homepage').content.fields.robotsIndex = false;
   policy = { sitemapIncludePublishedCollections: false };
   const pages = await build('pages');

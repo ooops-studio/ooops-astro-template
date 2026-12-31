@@ -1,8 +1,9 @@
 import type { APIRoute } from 'astro';
 import { selectCmsSitemapUrls, type CmsSitemapEntry } from '@ooopsstudio/workspace-astro';
 import { renderSitemapXml, type SitemapUrl } from '../lib/seo/sitemap';
-import { alternateLocales, localePath } from '../lib/i18n/routing';
+import { alternateLocales, defaultLocale, localePath, routeLocales } from '../lib/i18n/routing';
 import { cmsRouteEligibility, getCmsSearchContext, searchPreviewMode } from '../lib/cms/search-policy';
+import { contentModel } from '../lib/cms/content-model';
 import { getHome } from '../lib/cms/homepage';
 import { siteUrl } from '../lib/cms/env';
 import { templateConfig } from '../template.config';
@@ -16,10 +17,16 @@ export const GET: APIRoute = async () => {
   const preview = searchPreviewMode;
   const context = preview ? null : await getCmsSearchContext();
   if (preview || context?.policy.sitemapEnabled === false) return new Response(null, { status: 404 });
-  const homeIndexable = context?.policy.sitemapIncludeStaticRoutes !== false && (await getHome()).seo.robots?.index !== false;
-  const paths = [...(homeIndexable ? ['/'] : []), '/contact', '/privacy', ...(templateConfig.optionalModules.posts ? ['/posts'] : [])];
+  const homes = new Set<string>();
+  if (context?.policy.sitemapIncludeStaticRoutes !== false) {
+    for (const locale of routeLocales) {
+      if ((await getHome(locale)).seo.robots?.index !== false) homes.add(locale);
+    }
+  }
+  const paths = ['/', '/contact', '/privacy', ...(templateConfig.optionalModules.posts ? ['/posts'] : [])];
   const entries: CmsSitemapEntry[] = paths.flatMap(path => {
-    const alternates = alternateLocales(path);
+    const alternates = alternateLocales(path).filter(({locale}) =>
+      path === '/' ? homes.has(locale) : path === '/posts' || locale === defaultLocale);
     return alternates.map(alternate => {
       const routePath = localePath(path, alternate.locale);
       return {
@@ -33,7 +40,7 @@ export const GET: APIRoute = async () => {
   });
   if (templateConfig.optionalModules.posts && context?.policy.sitemapIncludePublishedCollections !== false) {
     const { getPostSitemapUrls } = await postModules['../lib/posts/sitemap.ts']();
-    const eligibility = cmsRouteEligibility(context, '', 'posts');
+    const eligibility = cmsRouteEligibility(context, '', contentModel.posts.apiId);
     entries.push(...(await getPostSitemapUrls(siteUrl)).map(url => ({
       kind: 'collection' as const, ...eligibility,
       indexable: eligibility.indexable && url.indexable,

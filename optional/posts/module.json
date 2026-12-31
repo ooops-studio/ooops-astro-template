@@ -6,6 +6,6 @@
   "deps": [],
   "env": [],
   "files": [],
-  "cleanupTargets": ["src/pages/posts", "src/lib/posts"],
+  "cleanupTargets": ["src/pages/posts", "src/pages/[locale]/posts", "src/lib/posts", "tests/unit/content-model-posts.test.ts"],
   "validationChecks": ["posts-routes"]
 }

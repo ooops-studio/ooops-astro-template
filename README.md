@@ -190,6 +190,11 @@ Each optional module has an `optional/<module>/module.json` manifest describing 
 
 ## Expected CMS Content
 
+Select a build-time profile with `OOOPS_CMS_CONTENT_MODEL` (default `starter`).
+Configure API IDs and field paths in [src/content-model.config.ts](src/content-model.config.ts).
+The [content model guide](docs/content-models.md) describes the included profiles and how
+to map a client schema. Enable i18n independently for translated public routes.
+
 The fastest setup path is the bootstrap script. Full guide:
 
 - [CMS bootstrap guide](docs/bootstrap.md)

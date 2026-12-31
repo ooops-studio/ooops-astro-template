@@ -1,3 +1,4 @@
+import {templateConfig} from '../../src/template.config'
 import {expect, test} from '@playwright/test'
 
 const metaContent = async(page: import('@playwright/test').Page, selector: string) => {
@@ -14,7 +15,7 @@ test('home output exposes complete crawl and sharing metadata', async({page}) =>
 	const canonical = await page.locator('link[rel="canonical"]').getAttribute('href')
 	expect(canonical).toMatch(/\/$/)
 	await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', canonical || '')
-	await expect(page.locator('link[rel="alternate"][hreflang="el"]')).toHaveCount(0)
+	await expect(page.locator('link[rel="alternate"][hreflang="el"]')).toHaveCount(templateConfig.i18nEnabled ? 1 : 0)
 	expect(await metaContent(page, 'meta[property="og:type"]')).toBe('website')
 	expect(await metaContent(page, 'meta[property="og:title"]')).toBe(await page.title())
 	expect(await metaContent(page, 'meta[property="og:description"]')).toBe(await metaContent(page, 'meta[name="description"]'))
@@ -49,5 +50,5 @@ test('robots and sitemap expose the intended public crawl contract', async({page
 	const xml = await sitemap.text()
 	expect(xml).toContain('<loc>http://localhost:4321/</loc>')
 	expect(xml).toContain('<loc>http://localhost:4321/posts</loc>')
-	expect(xml).not.toContain('hreflang="el"')
+	expect(xml.includes('hreflang="el"')).toBe(templateConfig.i18nEnabled)
 })

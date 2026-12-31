@@ -1,20 +1,21 @@
 import assert from 'node:assert/strict';
 
+const { templateConfig } = await import('../src/template.config.ts');
+const { siteUrl } = await import('../src/lib/cms/env.ts');
 const { alternateLocales, canonicalForLocale, localeFromPathname, localePath } = await import('../src/lib/i18n/routing.ts');
 
-assert.equal(localePath('/about', 'en'), '/about');
-assert.equal(localePath('/about', 'el'), '/about');
-assert.equal(canonicalForLocale('/about', 'en'), 'http://localhost:4321/about');
-assert.equal(localeFromPathname('/el/about'), 'el');
-assert.equal(localeFromPathname('/about'), 'en');
-const disabledRoutingAlternates = alternateLocales('/about');
-assert.deepEqual(disabledRoutingAlternates, [
-  { locale: 'en', hreflang: 'en', href: 'http://localhost:4321/about' }
-]);
-assert.equal(
-  new Set(disabledRoutingAlternates.map(({ href }) => href)).size,
-  disabledRoutingAlternates.length,
-  'disabled locale routing must not emit multiple hreflang values for the same URL'
-);
-
-console.log('[i18n-test] i18n helpers passed with default disabled routing.');
+const { defaultLocale, locales, i18nEnabled } = templateConfig;
+const expected = [];
+for (const locale of locales) {
+  const prefix = locale === defaultLocale ? '' : '/' + locale;
+  const path = (i18nEnabled ? prefix : '') + '/about';
+  assert.equal(localePath('/about', locale), path);
+  assert.equal(canonicalForLocale('/about', locale), siteUrl + path);
+  assert.equal(localeFromPathname(prefix + '/about'), locale);
+  if (i18nEnabled || locale === defaultLocale) {
+    expected.push({ locale, hreflang: locale, href: siteUrl + path });
+  }
+}
+assert.deepEqual(alternateLocales('/about'), expected);
+assert.equal(new Set(expected.map(({ href }) => href)).size, expected.length);
+console.log('[i18n-test] Verified locale paths, canonical links and alternates.');

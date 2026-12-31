@@ -1,4 +1,5 @@
 ---
+import { publicLocale, localePath } from '../lib/i18n/routing';
 import { templateConfig } from '../template.config';
 
 type NavItem = {
@@ -12,11 +13,12 @@ type Props = {
   navItems?: NavItem[];
 };
 
+const locale = publicLocale(Astro.params.locale);
 const {
   brand = 'Ooops CMS Astro Site',
   navItems = [
-    { href: '/', label: 'Home' },
-    ...(templateConfig.optionalModules.posts ? [{ href: '/posts', label: 'Posts' }] : []),
+    { href: localePath('/', locale), label: 'Home' },
+    ...(templateConfig.optionalModules.posts ? [{ href: localePath('/posts', locale), label: 'Posts' }] : []),
     { href: 'https://ooops.work/developers/api', label: 'Docs', external: true },
     { href: 'https://github.com/ooops-studio/ooops-astro-template', label: 'Template', external: true }
   ]
@@ -24,7 +26,7 @@ const {
 ---
 
 <header class="site-header">
-  <a class="site-brand" href="/">{brand}</a>
+  <a class="site-brand" href={localePath('/', locale)}>{brand}</a>
   <nav class="site-nav" aria-label="Primary">
     {navItems.map((item) => (
       <a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined}>

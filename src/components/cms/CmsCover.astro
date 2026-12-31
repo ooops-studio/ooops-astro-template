@@ -1,0 +1,22 @@
+---
+import type { Cover } from '../../lib/cms/cover';
+import CmsImage from './CmsImage.astro';
+import CmsVideo from './CmsVideo.astro';
+
+type Props = { cover: Cover; locale: string };
+const { cover, locale } = Astro.props;
+---
+<figure class="cms-cover">
+  {cover.video
+    ? <CmsVideo asset={cover.value} {locale} controls />
+    : <CmsImage asset={cover.value} {locale} alt={cover.alt} sizes="(min-width: 800px) 760px, 100vw" priority />}
+  {(cover.caption || cover.groupCaption) && <figcaption>
+    {cover.caption && <p>{cover.caption}</p>}
+    {cover.groupCaption && cover.groupCaption !== cover.caption && <p>{cover.groupCaption}</p>}
+  </figcaption>}
+</figure>
+<style>
+  .cms-cover { margin: 0; width: min(100%, 760px); min-width: 0; overflow-wrap: anywhere; }
+  .cms-cover :global(video) { width: 100%; }
+  figcaption { margin-top: var(--space-2); color: var(--color-text-muted); font-size: var(--font-size-sm); }
+</style>

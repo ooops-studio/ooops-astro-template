@@ -1,0 +1,6 @@
+---
+import Homepage from '../index.astro';
+import { secondaryLocales } from '../../lib/i18n/routing';
+export const getStaticPaths = () => secondaryLocales.map(locale => ({ params: { locale } }));
+---
+<Homepage />
