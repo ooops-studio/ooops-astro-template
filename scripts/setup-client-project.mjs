@@ -161,19 +161,20 @@ try {
 const packageJson = readJson('package.json');
 packageJson.name = projectName;
 packageJson.dependencies = {
-  '@astrojs/svelte': packageJson.dependencies?.['@astrojs/svelte'] || '^9.0.1',
+  '@astrojs/svelte': packageJson.dependencies?.['@astrojs/svelte'] || '^9.1.2',
   '@ooopsstudio/analytics-consent': packageJson.dependencies?.['@ooopsstudio/analytics-consent'] || '^0.3.0',
   '@ooopsstudio/analytics-consent-astro':
     packageJson.dependencies?.['@ooopsstudio/analytics-consent-astro'] || '^0.3.0',
   '@ooopsstudio/accessibility': packageJson.dependencies?.['@ooopsstudio/accessibility'] || '^0.2.0',
   '@ooopsstudio/accessibility-astro':
     packageJson.dependencies?.['@ooopsstudio/accessibility-astro'] || '^0.2.0',
-	'@ooopsstudio/workspace-api': packageJson.dependencies?.['@ooopsstudio/workspace-api'] || '^0.1.0',
-	'@ooopsstudio/workspace-astro': packageJson.dependencies?.['@ooopsstudio/workspace-astro'] || '^0.1.0',
-	'@ooopsstudio/workspace-cloudflare': packageJson.dependencies?.['@ooopsstudio/workspace-cloudflare'] || '^0.1.0',
+	'@ooopsstudio/workspace-api': packageJson.dependencies?.['@ooopsstudio/workspace-api'] || '^0.6.0',
+	'@ooopsstudio/workspace-astro': packageJson.dependencies?.['@ooopsstudio/workspace-astro'] || '^0.4.0',
+	'@ooopsstudio/workspace-cloudflare': packageJson.dependencies?.['@ooopsstudio/workspace-cloudflare'] || '^0.4.3',
   '@ooopsstudio/ui-primitives': packageJson.dependencies?.['@ooopsstudio/ui-primitives'] || '^0.2.0',
   '@ooopsstudio/ui-astro': packageJson.dependencies?.['@ooopsstudio/ui-astro'] || '^0.2.0',
-  astro: packageJson.dependencies?.astro || '^7.0.6',
+  astro: packageJson.dependencies?.astro || '^7.4.7',
+  parse5: packageJson.dependencies?.parse5 || '8.1.1',
   svelte: packageJson.dependencies?.svelte || '^5.56.4'
 };
 syncModuleDependencies(packageJson, manifests, enabledModules);

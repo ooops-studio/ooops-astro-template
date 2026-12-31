@@ -143,7 +143,7 @@ For Cloudflare Workers Builds, connect the repository and use:
 | Root directory | `/` |
 | Build command | `pnpm build` |
 | Deploy command | `pnpm exec wrangler deploy` |
-| Node.js | `22.14.0` or newer |
+| Node.js | `22.23.4` or newer |
 | pnpm | the version in `packageManager` |
 
 Set `OOOPS_CMS_API_BASE_URL`, `OOOPS_CMS_API_TOKEN`, and `PUBLIC_SITE_URL` on

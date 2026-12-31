@@ -139,7 +139,7 @@ It also supports responsive `srcset`, eager/lazy strategy, and dev warnings for 
 
 ## Quick Start
 
-Requires Node.js `>=22.14.0` and pnpm `11.13.1` (the version pinned by `packageManager`).
+Requires Node.js `>=22.23.4` and pnpm `11.13.1` (the version pinned by `packageManager`).
 
 ```bash
 pnpm install --frozen-lockfile
