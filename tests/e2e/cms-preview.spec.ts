@@ -28,6 +28,27 @@ test('CMS draft preview trades the opaque token for a private cookie and exits t
 	await expect(page.locator('body')).not.toContainText('Draft homepage')
 })
 
+test('preview survives hover and keyboard focus until an explicit exit', async ({page}) => {
+	const path = '/preview/content/singles/homepage'
+	const exits: string[] = []
+	page.on('request', request => {
+		if (new URL(request.url()).pathname === '/preview/content/exit') exits.push(request.resourceType())
+	})
+	await page.goto(path + '?preview=' + previewToken)
+	const exit = page.getByRole('link', {name: 'Exit preview'})
+	await exit.focus()
+	await exit.hover()
+	// Observe the idle interval beyond Astro's 80 ms hover/focus prefetch debounce.
+	await page.waitForTimeout(300)
+	expect(exits).toEqual([])
+	expect((await page.reload())?.status()).toBe(200)
+	await expect(page.locator('[data-cms-preview-content]')).toContainText('Draft homepage')
+	await exit.press('Enter')
+	await expect(page).toHaveURL('http://127.0.0.1:4404/')
+	expect(exits).toEqual(['document'])
+	expect((await page.goto(path))?.status()).toBe(404)
+})
+
 test('an invalid opaque token cannot render draft content', async({page}) => {
 	const response = await page.goto('/preview/content/singles/homepage?preview=invalid-token')
 	expect(response?.status()).toBe(404)

@@ -132,3 +132,19 @@ Firefox and WebKit. The minimal scaffold also passed validation. The Editor
 used local adapters. The public OpenAPI check was live. CMS data, preview
 sessions and contact reads used isolated fixtures. No production deployment
 or customer form submission was part of this verification.
+
+## Preview exit on main — 31 December 2026
+
+Applied the preview fix from Demo commit `7baef7c` to the starter and its
+optional preview module. Exit preview disables speculative loading and uses
+a normal document navigation because the endpoint clears the session.
+Hover and keyboard focus leave the draft available on reload. Activating
+the link sends one exit request. The clean preview URL then returns 404.
+
+Local validation passed with 35 unit tests. The nine preview browser tests
+passed with both default and bilingual routing. Run the Worker suites
+sequentially if local inspector ports collide. The six public UI tests,
+three analytics tests, published analytics consumer, localized build, search
+policy cases, dependency audits and live OpenAPI check passed. The private
+preview and content tests used isolated fixtures. Demo deployment settings
+remain on the dedicated branch.

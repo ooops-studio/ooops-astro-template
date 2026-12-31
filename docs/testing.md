@@ -75,4 +75,7 @@ Remote CI and customer-site rollout must be recorded separately from local tests
 - `pnpm test:preview:e2e` exercises the private Worker, including a renamed draft,
   missing publication, localized image, video playback and seek, captions,
   explicit cover removal, large text and the banner at a mobile viewport.
+  Focus and hover on Exit preview must leave the session active through
+  reload. Activating the link must navigate to the exit endpoint exactly
+  once. Reopening the clean preview URL after exit must return 404.
   The short silent WebM fixture is a locally generated solid color.
