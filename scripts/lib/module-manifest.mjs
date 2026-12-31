@@ -215,7 +215,7 @@ ${cloudflareRows.length ? cloudflareRows.join('\n') : '- No Cloudflare-specific 
 ${editorEnabled ? `- Portable registry: \`editor/template.json\` and \`editor/components.json\`.
 - Design-token source: \`editor/design-tokens.json\`.
 - Run \`pnpm generate:editor\` after token edits and \`pnpm check:editor\` before merge.
-- CMS bindings are read-only metadata. Keep credentials and write capabilities outside the registry.
+- CMS bindings declare read-only or draft-edit intent. The authenticated Editor owns write authority; keep all credentials outside the registry.
 - \`OOOPS_EDITOR_MODE=1\` is development-only and enables markers only for components with an \`editorId\`.` : '- The optional `visualEditor` integration is disabled. This project has no editor registry or editor package dependency.'}
 
 ## Module Documentation

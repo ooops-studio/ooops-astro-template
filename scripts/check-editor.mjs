@@ -66,8 +66,20 @@ for (const manifest of resolvedManifests) {
 }
 
 for (const binding of components.bindings) {
-	if (binding.mode !== 'read-only') fail(`${binding.id} must remain read-only.`)
-	if (!template.providers.some((provider) => provider.id === binding.provider && provider.mode === 'read-only')) fail(`${binding.id} references an unknown read-only provider.`)
+	if (!['read-only', 'draft-write'].includes(binding.mode)) fail(`${binding.id} has an unsupported CMS binding mode.`)
+	const provider = template.providers.find(item => item.id === binding.provider && item.mode === 'read-only')
+	if (!provider) fail(`${binding.id} references an unknown read-only provider.`)
+	if (binding.mode === 'draft-write') {
+		if (!provider?.draftSource || !existsSync(resolve(root, provider.draftSource))) {
+			fail(`${binding.id} needs an explicit local draft renderer.`)
+		}
+		const [file, marker] = binding.target.split('#')
+		const source = resolve(root, file)
+		const optionalPosts = binding.apiId === 'posts' && !enabledModules.posts
+		if (!optionalPosts && (!marker || !existsSync(source) || !readFileSync(source, 'utf8').includes(marker))) {
+			fail(`${binding.id} has no matching source marker.`)
+		}
+	}
 	if (/token|secret|credential|password/i.test(`${binding.fieldPath} ${binding.target}`)) fail(`${binding.id} exposes a sensitive binding.`)
 }
 
@@ -207,4 +219,4 @@ if (errors.length) {
 	for (const error of errors) console.error(`[editor] ${error}`)
 	process.exit(1)
 }
-console.log(`[editor] validated ${components.components.length} component references, ${resolvedScenes.length} scenes, ${resolvedExtensions.length} extensions, ${tokens.typographyStyles?.length ?? 0} typography styles, ${components.bindings.length} read-only bindings and ${tokens.tokens.length} design tokens.`)
+console.log(`[editor] validated ${components.components.length} component references, ${resolvedScenes.length} scenes, ${resolvedExtensions.length} extensions, ${tokens.typographyStyles?.length ?? 0} typography styles, ${components.bindings.length} CMS bindings and ${tokens.tokens.length} design tokens.`)

@@ -36,7 +36,7 @@
     "test:i18n": "tsx scripts/test-i18n-helpers.mjs",
     "test:newsletter": "node scripts/test-newsletter-module.mjs",
     "test:newsletter-worker": "tsx --test tests/unit/newsletter-worker.test.ts",
-    "test:modules": "node scripts/test-template-modules.mjs",
+    "test:modules": "node scripts/test-template-modules.mjs && tsx --test tests/unit/editor-bindings.test.ts",
     "test:cms-rebuild": "tsx --test tests/unit/cms-rebuild-worker.test.ts",
     "test:cms:integration": "node scripts/test-cms-content-forms-integration.mjs",
     "test:e2e": "PUBLIC_CMS_API_BASE_URL=https://cms.example.test/api/cms/v1 PUBLIC_CONTACT_FORM_TOKEN=e2e-contact-share pnpm build && playwright test",

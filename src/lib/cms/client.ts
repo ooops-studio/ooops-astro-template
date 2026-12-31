@@ -1,3 +1,4 @@
+import { editorCmsSingle, editorCmsEntry, editorCmsCollection } from './editor-preview';
 import {
   type CmsCollectionEntryResponse,
   type CmsCollectionResponse,
@@ -33,19 +34,19 @@ export const getCmsSingle = async (apiId: string) => {
   const cms = createCmsClient();
   if (!cms) return null;
   const response = await cms.content.getSingle<CmsSingleRuntimeResponse>(apiId);
-  return 'content' in response ? response.content : response.data;
+  return editorCmsSingle(apiId, 'content' in response ? response.content : response.data);
 };
 
 export const getCmsCollectionEntries = async (apiId: string, query?: CmsQuery) => {
   const cms = createCmsClient();
   if (!cms) return [];
   const response = await cms.content.listCollectionEntries<CmsCollectionResponse<CmsRecord>>(apiId, query);
-  return response.items;
+  return editorCmsCollection(apiId, response.items);
 };
 
 export const getCmsCollectionEntry = async (apiId: string, idOrSlug: string) => {
   const cms = createCmsClient();
   if (!cms) return null;
   const response = await cms.content.getCollectionEntry<CmsCollectionEntryResponse<CmsRecord>>(apiId, idOrSlug);
-  return response.item;
+  return editorCmsEntry(apiId, response.item);
 };

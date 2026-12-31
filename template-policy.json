@@ -15,7 +15,7 @@
     "designTokens": "editor/design-tokens.json",
     "generatedCss": "src/styles/tokens.css",
     "markerEnvironment": "OOOPS_EDITOR_MODE",
-    "cmsBindings": "read-only"
+    "cmsBindings": "draft-write-opt-in"
   },
   "locales": {
     "default": "en",
@@ -37,7 +37,7 @@
     "visualEditor": {
       "@ooopsstudio/accessibility-editor-manifests": "^0.1.0",
       "@ooopsstudio/editor-astro": "^0.1.0",
-      "@ooopsstudio/editor-contracts": "^0.3.0",
+      "@ooopsstudio/editor-contracts": "^0.4.0",
       "@ooopsstudio/ui-editor-manifests": "^0.1.0"
     },
     "interactiveScene": {

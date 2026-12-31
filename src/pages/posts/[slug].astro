@@ -22,7 +22,7 @@ if (!post) {
   <article class="section">
     <div class="rich-text">
       <span class="meta">{post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('en') : 'Post'}</span>
-      <h1 data-ooops-editor-id={editorMode ? 'post-title' : undefined}>{post.title}</h1>
+      <h1 data-ooops-editor-id={editorMode ? 'post-title' : undefined} data-ooops-cms-entry-id={editorMode ? post.id : undefined}>{post.title}</h1>
       <p>{post.excerpt}</p>
       {post.heroImageUrl ? (
         <CmsImage asset={post.heroImage} alt={post.heroImageAlt} sizes="(min-width: 800px) 760px, 100vw" priority />

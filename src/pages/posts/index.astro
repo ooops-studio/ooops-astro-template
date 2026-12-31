@@ -6,6 +6,7 @@ import { getPosts } from "../../lib/posts/client";
 import { siteUrl } from "../../lib/cms/env";
 
 const posts = await getPosts();
+const editorMode = import.meta.env.DEV && import.meta.env.OOOPS_EDITOR_MODE === '1';
 const seo = {
   title: "Posts",
   description: "Latest posts from this Ooops CMS-powered site.",
@@ -35,7 +36,7 @@ const seo = {
                   : "Post"}
               </span>
               <h2>
-                <a href={`/posts/${post.slug}`}>{post.title}</a>
+                <a href={`/posts/${post.slug}`} data-ooops-editor-id={editorMode ? `post-card-${post.id}` : undefined} data-ooops-cms-binding={editorMode ? 'post-card-title' : undefined} data-ooops-cms-entry-id={editorMode ? post.id : undefined}>{post.title}</a>
               </h2>
               <p>{post.excerpt}</p>
             </div>
