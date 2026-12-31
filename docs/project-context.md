@@ -330,3 +330,34 @@ was live. CMS reads and private previews used local fixtures. Both dependency
 audits passed. No live form was submitted. Before a future release, confirm
 the installed Worker token permits content and SEO reads. The dry run cannot
 confirm its production scopes.
+
+### Manual Demo release of 4667a9a — 31 December 2026
+
+Confirmed the active Demo production token already had both content and SEO
+read scopes. No permission or credential change was necessary. The local frozen
+build passed the three Worker regressions and the preservation dry run.
+Wrangler deployed version `1c03e32c-428c-4997-9f04-7d22ca43d425` to
+`test.ooops.studio` at 100%, retaining all ten bindings. The preceding version
+was `62e89eb5-25b0-48db-b780-99348c738381`. No hosted build ran.
+
+All nine live sitemap URLs returned 200 with matching canonicals. The five
+articles, cover images, encoded slug reload, robots, consent and revocation
+passed. Missing routes and unauthenticated previews returned 404. One privacy
+dialog check timed out during rollout. It passed three times after rollout
+and in the in-app browser. The public contact schema was live and the outgoing
+submission was intercepted locally. No real submission or authenticated draft
+preview was tested during this release.
+
+### Live Demo contact acceptance — 31 December 2026
+
+At 21:22 UTC the in-app browser submitted one synthetic message from
+`/contact` on the deployed Demo. The success notice appeared, the form reset
+and the submit button became available again. A read-only check in Workspace
+confirmed exactly one received submission on the published version of
+`Demo — Test site contact`. All three stored answers matched the test inputs.
+The record remains in the Demo for verification.
+
+Authenticated preview still needs a Demo editor session. Open an existing
+draft from Workspace, verify the handoff, reload and exit, and compare the
+public page without publishing changes. See the production preview checks in
+[the CMS integration guide](cms-integration-guide.md#required-production-release-gate).
